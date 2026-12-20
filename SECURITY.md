@@ -2,18 +2,20 @@
 
 ## Supported release
 
-Only the [latest stable release](https://github.com/yuandrk/okt/releases/latest)
-is supported for security fixes. Older releases and prereleases do not receive
-backports. Reports about unreleased changes on `main` are welcome too.
+We accept reports against `main`, including before the first release.
+After release, only the [latest stable version](https://github.com/yuandrk/okt/releases/latest)
+receives security fixes. Older versions and prereleases do not receive backports.
 
 ## Report a vulnerability privately
 
-Contact the repository owner (`@yuandrk`) directly through the private channel
-you used to arrange repository access. If you have no direct contact, open an
-issue **in this private repository** asking `@yuandrk` for a private conversation.
-Include no vulnerability details in the issue: all repository readers can see it.
-If GitHub offers **Security → Report a vulnerability**, you can use that private
-form instead. Never post a vulnerability in a public issue or pull request.
+Use [GitHub private vulnerability reporting](https://github.com/yuandrk/okt/security/advisories/new)
+under **Security → Report a vulnerability** when available. If the form is
+unavailable, contact [@yuandrk](https://github.com/yuandrk) through an established
+private channel. If you have no private contact, ask the maintainer for a
+secure channel without disclosing the affected feature or any technical details.
+
+Do not post vulnerability details, proof-of-concept code or logs in an issue,
+discussion, pull request or public fork.
 
 In the private report, include the affected tag or commit, OS, impact and
 minimal reproduction steps using synthetic data. Do not send credentials,
