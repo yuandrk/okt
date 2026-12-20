@@ -1,0 +1,84 @@
+name: release
+
+# The owner pushes a new stable tag vMAJOR.MINOR.PATCH on a commit in main.
+# A tag push runs the workflow file from the tagged commit: keep tag creation
+# limited to trusted releasers (see docs/releases.md).
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions: {}
+
+jobs:
+  release:
+    if: github.event.created
+    runs-on: ubuntu-latest
+    # id-token and attestations are used ONLY by the attest step, which runs for
+    # public repositories only. GitHub grants them per job, so they are present
+    # (unused) in private releases; no OIDC-using action runs there.
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ github.ref_name }}
+      VISIBILITY: ${{ github.event.repository.visibility }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: tag is stable and on main
+        run: |
+          [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+      - run: make ci
+      - run: make dist VERSION="$TAG"
+      - name: smoke test
+        run: |
+          [[ "$(dist/okt_${TAG}_linux_amd64 --version)" == "okt version $TAG" ]]
+          (cd dist && shasum -a 256 -c SHA256SUMS)
+      - name: repository visibility (fail closed)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$VISIBILITY" in public | private | internal) ;; *) echo "unknown repository visibility '$VISIBILITY'" >&2; exit 1 ;; esac
+          api=$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)
+          [[ "$api" == "$VISIBILITY" ]] || { echo "visibility mismatch: event '$VISIBILITY', API '$api'" >&2; exit 1; }
+      - name: job summary (trusted channel for the manifest digest)
+        run: |
+          {
+            echo "### Release $TAG"
+            echo
+            echo "- tag: \`$TAG\`"
+            echo "- source commit: \`$(git rev-parse HEAD)\`"
+            echo "- SHA256SUMS sha256: \`$(cd dist && shasum -a 256 SHA256SUMS | cut -d' ' -f1)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+      # Public repositories only: private attestations need GitHub Enterprise
+      # Cloud, and the public Sigstore log must never receive private data. A
+      # failure here fails the release; there is no unattested public fallback.
+      - name: attest SHA256SUMS
+        id: attest
+        if: github.event.repository.visibility == 'public'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/SHA256SUMS
+          create-storage-record: false
+          show-summary: true
+      - name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATTEST_BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        # gh release create fails if the release already exists: it never
+        # modifies a published release.
+        run: |
+          files=(dist/*)
+          if [[ "$VISIBILITY" == public ]]; then
+            [[ -f "$ATTEST_BUNDLE" ]] || { echo "attestation bundle missing" >&2; exit 1; }
+            cp "$ATTEST_BUNDLE" dist/SHA256SUMS.sigstore.json
+            files+=(dist/SHA256SUMS.sigstore.json)
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --generate-notes "${files[@]}"

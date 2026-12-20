@@ -1,0 +1,13 @@
+# Secrets: never commit tokens or keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Build output
+/okt
+/dist/
+
+# OS files
+.DS_Store
