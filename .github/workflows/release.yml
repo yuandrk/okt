@@ -34,8 +34,11 @@ jobs:
           git merge-base --is-ancestor HEAD refs/remotes/origin/main
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
-          go-version-file: go.mod
+          # Match CI: build with the latest security patch, not the go.mod minimum.
+          go-version: '1.26'
+          check-latest: true
       - run: make ci
+      - run: make vuln
       - run: make dist VERSION="$TAG"
       - name: smoke test
         run: |
