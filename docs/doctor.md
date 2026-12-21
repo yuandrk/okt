@@ -14,7 +14,7 @@ okt doctor -o json
 | --- | --- |
 | `config` | Which credential would be used, as in `okt config`: `ssws_env` when `OKTA_ORG_URL` or `OKTA_API_TOKEN` is set (both must be valid), else `browser_session` if `okt init` saved a profile, else fail (`okt init` or set both variables). A damaged profile fails with the recovery steps of [browser-login.md](browser-login.md#recovery); a profile store that cannot be read (no user config directory, permissions) fails with `profile store unavailable`. |
 | `session` | Browser mode only: `active` (with `expires_at`), `expired`, `missing`, `outdated`, `store_unavailable`. Skipped with an SSWS token. |
-| `scopes` | Browser mode: the five read scopes granted vs requested; lists the missing ones and the commands they block. With an SSWS token it is `skipped` and says the token is not OAuth scope-limited: it has its owner's effective permissions, so use a dedicated read-only service identity. |
+| `scopes` | Browser mode: the five baseline read scopes granted vs requested; lists the missing ones and the commands they block. The detail also says whether the optional `okta.policies.read` is granted; when it is not, it notes that `--policies` is unavailable. That note is informational and never fails the check, even when baseline scopes are missing. With an SSWS token it is `skipped` and says the token is not OAuth scope-limited: it has its owner's effective permissions, so use a dedicated read-only service identity. |
 | `access:users` `access:groups` `access:apps` `access:logs` `access:roles` | One request with `limit=1` (no pagination) per area, proving the credential and the admin's role can read it. Browser mode skips an area whose scope was not granted. Skipped entirely when `config` or `session` failed. At most 5 requests. |
 
 The terminal table shows `CHECK`, `STATUS` and `DETAILS`. `PASS` means the
@@ -48,7 +48,7 @@ only if the session holds it.
 {"schema_version":"1","command":"doctor","ok":true,"result":{"ok":false,"auth_mode":"browser_session","checks":[
  {"name":"config","status":"ok","detail":"browser_session, org https://dev-123.okta.com"},
  {"name":"session","status":"ok","detail":"active","expires_at":"2030-01-02T03:04:05Z"},
- {"name":"scopes","status":"fail","detail":"missing okta.roles.read; blocks: admins","fix":"ask the Okta admin to grant okta.roles.read to the okt app, then run `okt login`"},
+ {"name":"scopes","status":"fail","detail":"missing okta.roles.read; blocks: admins; optional okta.policies.read not granted (--policies unavailable)","fix":"ask the Okta admin to grant okta.roles.read to the okt app, then run `okt login`"},
  {"name":"access:users","status":"ok","detail":"read ok"},
  {"name":"access:roles","status":"skipped","detail":"scope not granted"}]}}
 ```
