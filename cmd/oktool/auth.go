@@ -27,7 +27,7 @@ const (
 	annotationInteractive = "oktool/interactive"
 )
 
-var errNotInteractive = errors.New("init and login are interactive: run them in a terminal with text output (no --output json, no pipes)")
+var errNotInteractive = errors.New("browser sign-in requires an interactive terminal and text output outside CI")
 
 // authDeps are the injected outside-world pieces of the browser sign-in. All
 // fields may be nil in tests that never reach them.

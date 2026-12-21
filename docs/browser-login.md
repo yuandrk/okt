@@ -93,6 +93,10 @@ Both commands need a terminal (stdin, stdout and stderr) and text output. With
 except empty/`0`/`false`, even under a PTY) they exit 2 with `INTERACTIVE_REQUIRED` and do nothing: no
 browser, no keychain access.
 
+If you see `INTERACTIVE_REQUIRED`, open a separate terminal window outside CI.
+Run `okt init --output text` or `okt login --output text` directly, keeping any
+profile or scope flags. Avoid agent tools, `!` shortcuts and shell pipelines.
+
 While `okt` waits for you (prompts, browser), Ctrl+C cancels cleanly.
 
 ## Profiles (several orgs)
