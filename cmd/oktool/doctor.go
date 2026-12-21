@@ -341,10 +341,16 @@ func (o *rootOptions) runDoctorChecks(ctx context.Context) (doctorResult, error)
 	if dbg != nil {
 		dbg.auth("oauth", doctorScopes(sess.Scopes), nil)
 	}
+	// The optional policies scope is informational only: it never fails the
+	// check and never adds a probe.
+	optional := "optional " + scopePolicies + " granted"
+	if !granted[scopePolicies] {
+		optional = "optional " + scopePolicies + " not granted (--policies unavailable)"
+	}
 	if len(missing) == 0 {
-		add(okCheck("scopes", "all "+fmt.Sprint(len(probeAreas))+" read scopes granted"))
+		add(okCheck("scopes", "all "+fmt.Sprint(len(probeAreas))+" baseline read scopes granted; "+optional))
 	} else {
-		add(failCheck("scopes", "missing "+strings.Join(missing, ", ")+"; blocks: "+blockedCommands(missing),
+		add(failCheck("scopes", "missing "+strings.Join(missing, ", ")+"; blocks: "+blockedCommands(missing)+"; "+optional,
 			"ask the Okta admin to grant "+strings.Join(missing, ", ")+" to the okt app, then run `okt login`").withCat(codeInsufficientScope))
 	}
 
