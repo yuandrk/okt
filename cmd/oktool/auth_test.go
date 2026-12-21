@@ -328,12 +328,20 @@ func TestInteractiveCommandsRefuseJSONAndNonTTY(t *testing.T) {
 			if code != exitError {
 				t.Fatalf("code = %d", code)
 			}
+			_, hint, _ := strings.Cut(stderr, "Hint:")
 			if strings.Contains(strings.Join(tc.args, " "), "json") {
-				if c := errCode(t, stdout); c != codeInteractiveRequired {
-					t.Errorf("code = %s", c)
+				env := decodeEnvelope(t, stdout)
+				if env.Error == nil || env.Error.Code != codeInteractiveRequired {
+					t.Fatalf("error = %+v", env.Error)
 				}
+				hint = env.Error.Hint
 			} else if !strings.Contains(stderr, codeInteractiveRequired) {
 				t.Errorf("stderr = %q", stderr)
+			}
+			for _, want := range []string{"separate terminal", "--output text", "agent", "!", "pipe"} {
+				if !strings.Contains(hint, want) {
+					t.Errorf("hint %q lacks %q", hint, want)
+				}
 			}
 			if w.opened.Load() != 0 || w.secrets.gets+w.secrets.sets+w.secrets.dels != 0 || w.profiles.saves != 0 || w.srv.Listener == nil {
 				t.Error("a refused command must not open a browser or touch stores")
