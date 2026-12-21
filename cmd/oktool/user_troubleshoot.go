@@ -212,10 +212,12 @@ func troubleshootChecks(r userTroubleshootResult) []string {
 		checks = append(checks, "Check whether the current account lifecycle state is expected.")
 	}
 	if r.Factors.Active == 0 {
-		checks = append(checks, "No ACTIVE factors observed. Verify enrollment and authenticator requirements; this does not show that MFA is absent.")
+		checks = append(checks, "No ACTIVE factors observed; this does not show that MFA is absent. Review enrollment with `okt user factors <user>` and check authenticator requirements separately.")
 	}
-	if r.SignIns.Failures > 0 {
-		checks = append(checks, "Compare failure times and reasons in `okt logs failures --user <user>` with the reported incident.")
+	if r.SignIns.Failures > 0 || r.SignIns.Denials > 0 {
+		checks = append(checks, "Compare event times and reasons with the incident: `okt logs failures --user <user> --details`. Details may contain personal data.")
+	} else if r.Factors.Active > 0 {
+		checks = append(checks, "For an app-specific issue, run `okt access check <user> <app>`. Account status and factors alone do not establish access.")
 	}
 	if r.SignIns.Denials > 0 {
 		checks = append(checks, "Review the sign-on policy and context for the denied attempts. A denial alone does not identify an app assignment problem.")

@@ -48,8 +48,19 @@ factor counts nor a current `ACTIVE` status guarantee access.
   and optional `reason` and `hint`. No client details are requested.
 - `truncated` is true when `factors.truncated` or `sign_ins.truncated` is
   true. Only the latter is affected by `--limit` and `--since`.
-- `next_checks` is a list of suggested follow-ups. `evidence` describes the
-  limits of the report. Use the structured fields, not these messages, in CI.
+- `next_checks` is a list of suggested follow-ups. A successful report always
+  includes at least one command, written with static placeholders such as
+  `<user>` and `<app>` (never filled in with tenant data):
+  - Failures or denials: `okt logs failures --user <user> --details`,
+    suggested once. Details may contain personal data.
+  - No active factors observed: `okt user factors <user>`.
+  - No failures or denials and at least one active factor:
+    `okt access check <user> <app>` for an app-specific follow-up.
+
+  Lifecycle, partial-result and sign-on policy notes remain. The suggestions
+  are not confirmed causes and do not claim that the user has or lacks access.
+  `evidence` describes the limits of the report. Use the structured fields,
+  not these messages, in CI.
 
 ## Data and limits
 
