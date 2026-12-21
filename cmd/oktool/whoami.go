@@ -36,6 +36,8 @@ type whoamiResult struct {
 	// LOGIN_REQUIRED, FORBIDDEN, ...) when identity is null.
 	IdentityUnknownReason string `json:"identity_unknown_reason,omitempty"`
 	Fix                   string `json:"fix,omitempty"`
+
+	expiry time.Time // exact expiry for the renewal warning; never serialized
 }
 
 func newWhoamiCmd(opts *rootOptions) *cobra.Command {
@@ -64,7 +66,11 @@ never prints a token.`,
 			if err != nil {
 				return err
 			}
-			return opts.print(cmd, res, func(w io.Writer) error { return printWhoami(w, res, opts.clock()) })
+			if perr := opts.print(cmd, res, func(w io.Writer) error { return printWhoami(w, res, opts.clock()) }); perr != nil {
+				return perr
+			}
+			opts.warnSessionExpiry(cmd.ErrOrStderr(), res.expiry)
+			return nil
 		},
 	}
 }
@@ -119,6 +125,7 @@ func (o *rootOptions) runWhoami(ctx context.Context) (whoamiResult, error) {
 		return res, nil
 	}
 	res.ExpiresAt = sess.Expiry.UTC().Format(time.RFC3339)
+	res.expiry = sess.Expiry
 	if sess.Scopes != nil {
 		res.Scopes = sess.Scopes
 	}
