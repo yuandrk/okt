@@ -36,6 +36,9 @@ type doctorCheck struct {
 	Fix       string `json:"fix,omitempty"`
 	ExpiresAt string `json:"expires_at,omitempty"` // session check only
 
+	// expiry is the exact session expiry for the renewal warning; never serialized.
+	expiry time.Time
+
 	// cat is the --debug token of the outcome: a stable error code for a
 	// failed check, a fixed reason for a skipped one. Never serialized and
 	// never built from tenant text.
@@ -100,6 +103,11 @@ result). Exit 2: okt itself failed.`,
 			}
 			if perr := opts.print(cmd, res, func(w io.Writer) error { return printDoctor(w, res, opts.style()) }); perr != nil {
 				return perr
+			}
+			for _, c := range res.Checks {
+				if c.Name == "session" && c.Status == checkOK {
+					opts.warnSessionExpiry(cmd.ErrOrStderr(), c.expiry)
+				}
 			}
 			if !res.OK {
 				return errProblemFound
@@ -312,6 +320,7 @@ func (o *rootOptions) runDoctorChecks(ctx context.Context) (doctorResult, error)
 	case serr == nil:
 		c := okCheck("session", "active")
 		c.ExpiresAt = sess.Expiry.UTC().Format(time.RFC3339)
+		c.expiry = sess.Expiry
 		add(c)
 	case errors.Is(serr, auth.ErrSessionExpired):
 		add(failCheck("session", "expired", fixLogin).withCat(classify(serr).Code))

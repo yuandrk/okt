@@ -33,6 +33,21 @@ its single item is not understood.
 - `UNAUTHORIZED`: run `okt login` or check `OKTA_API_TOKEN`. The remaining areas are skipped.
 - `RATE_LIMITED` / `OKTA_API_ERROR`: see the code in `detail`.
 
+## Expiry warning (stderr)
+
+When the active browser session expires in strictly less than 10 minutes, `okt doctor` writes one
+line to **stderr** (text and JSON alike), for example:
+
+```text
+warning: browser session expires in 7m; run `okt login` to renew it.
+```
+
+With a named profile the command is `okt login --profile <name>`. No warning for an SSWS token, an
+expired, missing or outdated session, or 10 minutes or more left; the 30-second expiry skew
+already counts a nearly expired session as expired. The warning makes no extra request or change,
+and stdout, the JSON shape and the exit code are unchanged. Scripts that parse stdout are not
+affected; to check expiry programmatically, read `expires_at` (`session` check) instead of parsing stderr.
+
 ## Exit codes
 
 - 0: every check is `ok` or `skipped`.

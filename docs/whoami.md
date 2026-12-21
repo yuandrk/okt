@@ -39,6 +39,21 @@ token can reach no other endpoint. Without that scope no request is made
 (`profile`, `session`, `expires_at` only in browser mode; `identity_unknown_reason` and `fix` only
 when something is unknown or to be fixed).
 
+## Expiry warning (stderr)
+
+When the active browser session expires in strictly less than 10 minutes, `okt whoami` writes one
+line to **stderr** (text and JSON alike), for example:
+
+```text
+warning: browser session expires in 7m; run `okt login` to renew it.
+```
+
+With a named profile the command is `okt login --profile <name>`. No warning for an SSWS token, an
+expired, missing or outdated session, or 10 minutes or more left; the 30-second expiry skew
+already counts a nearly expired session as expired. The warning makes no extra request or change,
+and stdout, the JSON shape and the exit code are unchanged. Scripts that parse stdout are not
+affected; to check expiry programmatically, read `expires_at` (`result`) instead of parsing stderr.
+
 ## Exit codes
 
 - 0: the local part was read, even if the session expired or the identity is unknown (whoami
