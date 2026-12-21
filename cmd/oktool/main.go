@@ -127,6 +127,9 @@ func run(ctx context.Context, args []string, d deps, stdout, stderr io.Writer) (
 
 	e := classify(err)
 	opts.runCategory = e.Code
+	if e.Code == codeUsage && !errors.As(err, new(hintedError)) {
+		e.Hint = usageHint(executed)
+	}
 	if errors.As(err, new(noNamedProfileError)) {
 		e.Hint = noNamedProfileHint
 		e.Message = strings.Replace(e.Message, "no saved profile;", "no saved profile "+opts.profile+";", 1)

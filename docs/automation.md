@@ -14,6 +14,9 @@ an MCP server.
   legacy invocation still emits `"command":"why"`. When switching commands,
   update any envelope checks to expect `"access check"` even for errors.
 - Branch on the exit code and `error.code` / `result.assessment.reasons[].code`, never on message text.
+- For `USAGE` errors, the default hint includes the command syntax and one example
+  (`Usage: <syntax>; Example: <command>`). The text `Hint:` line and JSON `error.hint`
+  use the same command metadata. Commands without examples suggest `--help`.
 - `okt describe -o json` lists commands, flags, exit codes, error codes and access check reason codes.
 - Read-only means **no Okta Management API mutations**, enforced three ways: the Okta interface has
   only Get/List methods, every command carries a read-only annotation checked by a test, and

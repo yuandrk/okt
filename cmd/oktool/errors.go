@@ -49,7 +49,7 @@ type errorSpec struct {
 // errorSpecs is the single source of truth for codes, used by classify and
 // by `okt describe`.
 var errorSpecs = []errorSpec{
-	{codeUsage, "Bad command, arguments or flags.", "Run `okt describe -o json` to see valid commands and flags."},
+	{codeUsage, "Bad command, arguments or flags.", "Run `okt <command> --help` for syntax and options."},
 	{codeMissingConfig, "No credentials: OKTA_ORG_URL / OKTA_API_TOKEN are not both set and there is no saved browser sign-in.", "CI and scripts: set both OKTA_ORG_URL and OKTA_API_TOKEN. On a workstation: run `okt init` once in a terminal."},
 	{codeInvalidConfig, "OKTA_ORG_URL, the org or client ID given to init, or the saved sign-in profile is invalid, or the local defaults file config.yaml is invalid.", "Use a bare https org URL such as https://dev-123.okta.com (no path, no /admin); re-run `okt init` for a damaged profile; fix or delete config.yaml (see docs/configuration.md)."},
 	{codeNotFound, "The user, app or assignment does not exist.", "Check the ID or login; logins are exact, not fuzzy."},
