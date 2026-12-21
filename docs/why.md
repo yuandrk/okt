@@ -87,6 +87,10 @@ assessment still reads group memberships and app group assignments.
 - Evaluated entries keep Okta's own per-item `status` (an "evaluated" item can say
   `MATCH`); `okt` does not infer a result from which list an item is in. Okta may
   omit a policy or rule ID: it is then absent (never invented).
+- Text output shows identical matched and evaluated lists once as `matched and evaluated`.
+  If any rule, condition or other detail differs, both lists are shown. The policy
+  type heading includes the overall status only when Okta reports it. JSON keeps
+  both lists separate.
 - An invalid app or user ID prevents the simulation request
   (`POLICY_SIMULATION_QUERY`, exit 2). There is no simulation-specific
   group count limit. Any simulation failure exits 2 without a partial

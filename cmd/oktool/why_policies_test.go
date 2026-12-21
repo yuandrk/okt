@@ -132,6 +132,42 @@ func TestWhyPoliciesTextShowsContextLimitationsAndNoDecision(t *testing.T) {
 	}
 }
 
+func TestPolicyTextCombinesIdenticalEvidenceOnly(t *testing.T) {
+	r := policyReader()
+	e := &r.sim.Evaluations[0]
+	e.Status = ""
+	e.Evaluated = simResult().Evaluations[0].Matched
+	args := []string{"access", "check", "bob@example.com", "Slack", "--policies"}
+	code, text, _ := runCLI(t, depsWith(validEnv, r), append(args, "--plain")...)
+	if code != exitOK || !strings.Contains(text, "  ACCESS_POLICY\n") || strings.Contains(text, "Okta status") {
+		t.Fatalf("code=%d\n%s", code, text)
+	}
+	for _, want := range []string{"matched and evaluated policy: App sign-on", "App sign-on (rst1)", "rule: Catch-all", "condition NETWORK: UNDEFINED", "undefined (could not be evaluated) policy:"} {
+		if strings.Count(text, want) != 1 {
+			t.Errorf("expected %q once:\n%s", want, text)
+		}
+	}
+
+	code, raw, _ := runCLI(t, depsWith(validEnv, r), append(args, "-o", "json")...)
+	var env whyPolicyEnvelope
+	if err := json.Unmarshal([]byte(raw), &env); err != nil || code != exitOK || env.Result.Policies == nil ||
+		!reflect.DeepEqual(env.Result.Policies.Evaluations, r.sim.Evaluations) {
+		t.Fatalf("JSON must retain both lists: code=%d err=%v\n%s", code, err, raw)
+	}
+
+	e.Status = "MATCH"
+	e.Evaluated[0].Rules[0].Conditions[0].Status = "MATCH"
+	code, text, _ = runCLI(t, depsWith(validEnv, r), append(args, "--plain")...)
+	if code != exitOK || strings.Contains(text, "matched and evaluated policy:") {
+		t.Fatalf("distinct evidence collapsed: code=%d\n%s", code, text)
+	}
+	for _, want := range []string{"ACCESS_POLICY: Okta status MATCH", "matched policy: App sign-on", "evaluated policy: App sign-on", "condition NETWORK: UNDEFINED", "condition NETWORK: MATCH"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("missing %q:\n%s", want, text)
+		}
+	}
+}
+
 func TestWhyPoliciesRejectsMermaidAndTreeBeforeAnyCall(t *testing.T) {
 	for _, format := range []string{"mermaid", "tree"} {
 		built := 0

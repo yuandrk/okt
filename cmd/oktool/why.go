@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"reflect"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -356,9 +357,17 @@ func printPolicies(w io.Writer, p *whyPolicies, st styler) {
 		if label == "" {
 			label = "(policy type not reported)"
 		}
-		fmt.Fprintf(w, "  %s: Okta status %s\n", label, groupText(orUnknown(e.Status)))
-		printPolicyList(w, "matched", e.Matched)
-		printPolicyList(w, "evaluated", e.Evaluated)
+		if e.Status != "" {
+			label += ": Okta status " + groupText(e.Status)
+		}
+		fmt.Fprintf(w, "  %s\n", label)
+		// IDs alone cannot establish that the rules and conditions agree.
+		if reflect.DeepEqual(e.Matched, e.Evaluated) {
+			printPolicyList(w, "matched and evaluated", e.Matched)
+		} else {
+			printPolicyList(w, "matched", e.Matched)
+			printPolicyList(w, "evaluated", e.Evaluated)
+		}
 		printPolicyList(w, "undefined (could not be evaluated)", e.Undefined)
 	}
 	fmt.Fprintln(w, "  Limitations:")
