@@ -96,8 +96,68 @@ func TestUserTroubleshootNoObservedIssues(t *testing.T) {
 	r.logs = okta.SessionFailures{}
 	code, _, env := troubleshootRun(t, r, "alice@example.com", "-o", "json")
 	res := env.Result.(map[string]any)
-	if code != exitOK || len(res["next_checks"].([]any)) != 0 || res["sign_ins"].(map[string]any)["latest"] != nil {
-		t.Errorf("code=%d res=%v", code, res)
+	checks := res["next_checks"].([]any)
+	if code != exitOK || len(checks) != 1 || res["sign_ins"].(map[string]any)["latest"] != nil {
+		t.Fatalf("code=%d res=%v", code, res)
+	}
+	if got := checks[0].(string); !strings.Contains(got, "`okt access check <user> <app>`") || strings.Contains(got, "alice") || strings.Contains(got, changesUserID) {
+		t.Errorf("check = %q", got)
+	}
+}
+
+func TestUserTroubleshootNextCheckCommands(t *testing.T) {
+	const logs, factors, access = "okt logs failures --user <user> --details", "okt user factors <user>", "okt access check <user> <app>"
+	cases := []struct {
+		name               string
+		mod                func(*fakeReader)
+		logs, factors, acc int
+	}{
+		{"failures and denials, active factors", func(r *fakeReader) {}, 1, 0, 0},
+		{"no factors with failures", func(r *fakeReader) { r.factorDet = nil }, 1, 1, 0},
+		{"denial only", func(r *fakeReader) {
+			r.logs = okta.SessionFailures{Events: []okta.SessionFailureEvent{{Published: "2026-05-02T09:00:00Z", EventType: "policy.evaluate_sign_on", Outcome: "DENY"}}}
+		}, 1, 0, 0},
+		{"no factors, no events", func(r *fakeReader) { r.factorDet = nil; r.logs = okta.SessionFailures{} }, 0, 1, 0},
+		{"locked out, active factors, no events", func(r *fakeReader) { r.logs = okta.SessionFailures{} }, 0, 0, 1},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			r := troubleshootWorld()
+			c.mod(r)
+			code, _, env := troubleshootRun(t, r, "alice@example.com", "-o", "json")
+			if code != exitOK {
+				t.Fatalf("code=%d", code)
+			}
+			checks := fmt.Sprint(env.Result.(map[string]any)["next_checks"])
+			if !strings.Contains(checks, "lockout events") {
+				t.Errorf("missing lockout guidance: %s", checks)
+			}
+			if got := strings.Count(checks, logs); got != c.logs {
+				t.Errorf("logs command count = %d, checks=%v", got, checks)
+			}
+			if got := strings.Count(checks, factors); got != c.factors {
+				t.Errorf("factors command count = %d, checks=%v", got, checks)
+			}
+			if got := strings.Count(checks, access); got != c.acc {
+				t.Errorf("access command count = %d, checks=%v", got, checks)
+			}
+			if strings.Contains(checks, "alice") || strings.Contains(checks, changesUserID) {
+				t.Errorf("tenant data interpolated: %s", checks)
+			}
+		})
+	}
+}
+
+func TestUserTroubleshootTextNextChecks(t *testing.T) {
+	r := troubleshootWorld()
+	r.logs = okta.SessionFailures{}
+	u := r.users[changesUserID]
+	u.Status = "ACTIVE"
+	r.users["alice@example.com"], r.users[changesUserID] = u, u
+	withFixedClock(t)
+	code, stdout, _ := runCLI(t, depsWith(validEnv, r), "user", "troubleshoot", "alice@example.com")
+	if code != exitOK || !strings.Contains(stdout, "NEXT CHECKS") || !strings.Contains(stdout, "okt access check <user> <app>") {
+		t.Errorf("code=%d out=%s", code, stdout)
 	}
 }
 
