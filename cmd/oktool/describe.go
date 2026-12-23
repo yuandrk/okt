@@ -80,13 +80,22 @@ type commandSpec struct {
 
 func newDescribeCmd(opts *rootOptions) *cobra.Command {
 	return &cobra.Command{
-		Use:         "describe",
-		Short:       "Print the machine-readable contract (commands, flags, codes)",
-		Long:        "Print everything a script or AI agent needs to drive okt. Best used with -o json.",
-		Args:        usageArgs(cobra.NoArgs),
+		Use:   "describe [command]",
+		Short: "Print the machine-readable contract (commands, flags, codes)",
+		Long: "Print everything a script or AI agent needs to drive okt. Best used with -o json.\n" +
+			"Name one command to get only its syntax, flags, examples and scopes.",
+		Example:     "  okt describe -o json\n  okt describe access check -o json",
+		Args:        usageArgs(cobra.ArbitraryArgs),
 		Annotations: readOnly,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			res := buildDescribe(cmd.Root())
+			if len(args) > 0 {
+				one, err := describeOne(res, args)
+				if err != nil {
+					return err
+				}
+				return opts.print(cmd, one, func(w io.Writer) error { return printDescribeOneText(w, one) })
+			}
 			return opts.print(cmd, res, func(w io.Writer) error { return printDescribeText(w, res) })
 		},
 	}
@@ -217,4 +226,69 @@ func withDoctor(cmds []string) []string {
 	out := append(append([]string(nil), cmds...), "doctor", "whoami")
 	sort.Strings(out)
 	return out
+}
+
+// describeOneResult is the compact answer of `okt describe <command>`. Shared
+// fields keep the name and shape they have in describeResult; the global flags
+// are listed by name only, because their full text is most of the contract.
+type describeOneResult struct {
+	Tool            string         `json:"tool"`
+	Version         string         `json:"version"`
+	Commands        []commandSpec  `json:"commands"` // always exactly one
+	ExitCodes       []exitCodeSpec `json:"exit_codes"`
+	GlobalFlagNames []string       `json:"global_flag_names"`
+}
+
+// describeOne selects one command from the full contract. The name may come as
+// separate words or as one quoted argument.
+func describeOne(full describeResult, args []string) (describeOneResult, error) {
+	name := strings.Join(strings.Fields(strings.Join(args, " ")), " ")
+	var group []string
+	for _, c := range full.Commands {
+		if c.Command == name {
+			res := describeOneResult{Tool: full.Tool, Version: full.Version, Commands: []commandSpec{c}, ExitCodes: full.ExitCodes}
+			for _, f := range full.GlobalFlags {
+				res.GlobalFlagNames = append(res.GlobalFlagNames, f.Name)
+			}
+			return res, nil
+		}
+		if name != "" && strings.HasPrefix(c.Command, name+" ") {
+			group = append(group, c.Command)
+		}
+	}
+	if len(group) > 0 {
+		return describeOneResult{}, hintedError{
+			usageError{fmt.Errorf("%q is a command group, not a command", name)},
+			"Describe one of its commands: " + strings.Join(group, ", "),
+		}
+	}
+	return describeOneResult{}, hintedError{
+		usageError{fmt.Errorf("unknown command %q", name)},
+		"Run `okt describe` to list the commands; Example: okt describe access check -o json",
+	}
+}
+
+func printDescribeOneText(w io.Writer, r describeOneResult) error {
+	c := r.Commands[0]
+	fmt.Fprintf(w, "%s\n\nUsage:\n  %s\n", c.Summary, c.Usage)
+	if len(c.Flags) > 0 {
+		fmt.Fprintln(w, "\nFlags:")
+		for _, f := range c.Flags {
+			fmt.Fprintf(w, "  --%-14s %s\n", f.Name, f.Usage)
+		}
+	}
+	if len(c.Examples) > 0 {
+		fmt.Fprintln(w, "\nExamples:")
+		for _, e := range c.Examples {
+			fmt.Fprintf(w, "  %s\n", e)
+		}
+	}
+	if len(c.RequiredScopes) > 0 {
+		fmt.Fprintf(w, "\nRequired scopes: %s\n", strings.Join(c.RequiredScopes, " "))
+	}
+	for _, s := range c.ConditionalScopes {
+		fmt.Fprintf(w, "With --%s also: %s\n", s.Flag, strings.Join(s.Scopes, " "))
+	}
+	_, err := fmt.Fprintf(w, "\nGlobal flags: --%s\n", strings.Join(r.GlobalFlagNames, ", --"))
+	return err
 }
