@@ -20,7 +20,8 @@ Paths below start at `result`, not the envelope. `[]` denotes each array item. C
 | Which org and credentials? | `okt config -o json` | `org_url`, `profile`, `auth_mode` |
 | Can I read the required data? | `okt doctor -o json` | `ok`, `checks[].status`, `checks[].fix` |
 | Who am I? | `okt whoami -o json` | `identity`, `scopes`, `expires_at` |
-| Which commands and flags exist? | `okt describe -o json` only if needed | `commands[].usage`, `commands[].flags`, `global_flags` |
+| How do I call one command? | `okt describe <command> -o json`, for example `okt describe access check -o json` | `commands[0].usage`, `commands[0].flags`, `commands[0].required_scopes` |
+| Which commands exist? | `okt describe -o json` only if this table is not enough (large output) | `commands[].command`, `commands[].summary`, `global_flags` |
 | Is an update available? | `okt update -o json` only on request; checks GitHub, never installs | `current_version`, `latest_version`, `update_available` (null if incomparable) |
 | Find a user by name, login or email | `okt user search <text> -o json` (3+ characters, up to 128 UTF-8 bytes) | `users[].id`, `users[].login`, `truncated` |
 | Why is sign-in failing? | `okt user troubleshoot <user> --since 24h --limit 10 -o json` | `status`, `sign_ins.failures`, `sign_ins.denials` |

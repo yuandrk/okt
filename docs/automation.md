@@ -18,6 +18,11 @@ an MCP server.
   (`Usage: <syntax>; Example: <command>`). The text `Hint:` line and JSON `error.hint`
   use the same command metadata. Commands without examples suggest `--help`.
 - `okt describe -o json` lists commands, flags, exit codes, error codes and access check reason codes.
+- `okt describe <command> -o json`, for example `okt describe access check -o json`, returns the entry
+  for one command. `result.commands` has exactly one item with the same fields as in the full output,
+  `result.exit_codes` is unchanged, and `result.global_flag_names` lists the global flags by name only.
+  Use the full output for error codes, reason codes and global flag details. An unknown command or a
+  group such as `user` is a `USAGE` error (exit 2); for a group, `error.hint` names its commands.
 - Read-only means **no Okta Management API mutations**, enforced three ways: the Okta interface has
   only Get/List methods, every command carries a read-only annotation checked by a test, and
   `describe` reports `read_only: true` with `read_only_means`. It does not mean "no side effects":

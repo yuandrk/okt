@@ -130,7 +130,7 @@ Use JSON for decisions and CSV for tabular exports on supported commands.
 ```sh
 okt access check alice@example.com Slack -o json
 okt users --status LOCKED_OUT -o csv > locked-out.csv
-okt describe -o json
+okt describe access check -o json
 ```
 
 `-o json` writes one document to stdout. Branch on `result.verdict`,
