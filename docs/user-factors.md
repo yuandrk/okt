@@ -19,10 +19,10 @@ and every other profile key (an allowlist wire struct never decodes them).
 
 ## FastPass
 
-`"fastpass": true` is set when `type` is `signed_nonce`. `okt` marks factorType
-signed_nonce as Okta Verify FastPass (Identity Engine); Okta documents that
-FastPass appears in the Factors API, but the type name is not confirmed in
-Okta's reference. Absence does not prove FastPass is not enrolled (classic orgs
+`"fastpass": true` is set when `type` is `signed_nonce`. Okta's
+[Factors API reference](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/UserFactor/)
+lists it as Okta FastPass (Identity Engine). To see whether FastPass is used and
+works, run [`okt user fastpass`](user-fastpass.md). Absence does not prove FastPass is not enrolled (classic orgs
 never show it). The Factors API is also not the full authenticator picture;
 treat the list as "what the Factors API reports".
 

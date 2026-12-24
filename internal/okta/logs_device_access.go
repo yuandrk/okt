@@ -23,7 +23,8 @@ const (
 	// (https://support.okta.com/help/s/article/what-is-signed-nonce).
 	fastPassFactor = "SIGNED_NONCE"
 
-	areaFastPass = "FASTPASS"
+	// AreaFastPass marks an MFA event whose factor is Okta FastPass.
+	AreaFastPass = "FASTPASS"
 	areaMFA      = "MFA"
 )
 
@@ -40,7 +41,7 @@ type deviceAccessKind struct {
 // device.password_sync.* events are left out: device.platform_sso.* replaces
 // them, and reading both could report one attempt twice.
 var deviceAccessKinds = []deviceAccessKind{
-	{eventTypeMFA, areaMFA, "VERIFY"}, // areaFastPass when the factor says so
+	{eventTypeMFA, areaMFA, "VERIFY"}, // AreaFastPass when the factor says so
 	{"device.enrollment.create", "OKTA_VERIFY", "DEVICE_ENROLL"},
 	{"device.user.add", "OKTA_VERIFY", "ACCOUNT_ADD"},
 	{"device.user.remove", "OKTA_VERIFY", "ACCOUNT_REMOVE"},
@@ -69,6 +70,7 @@ func deviceAccessKindFor(eventType string) (deviceAccessKind, bool) {
 type DeviceAccessQuery struct {
 	UserID  string // exact Okta user ID, matched against actor.id or target.id
 	Outcome string // DeviceOutcomeProblem or DeviceOutcomeAll
+	MFAOnly bool   // only MFA verifications, FastPass included
 	Since   time.Time
 	Until   time.Time
 	Limit   int // 1..MaxLogLimit
@@ -114,9 +116,11 @@ func (q DeviceAccessQuery) Validate() error {
 // whether the user is the actor or a target of the device.* events, so both
 // are accepted.
 func deviceAccessFilter(q DeviceAccessQuery) string {
-	terms := make([]string, len(deviceAccessKinds))
-	for i, k := range deviceAccessKinds {
-		terms[i] = `eventType eq "` + k.eventType + `"`
+	var terms []string
+	for _, k := range deviceAccessKinds {
+		if !q.MFAOnly || k.eventType == eventTypeMFA {
+			terms = append(terms, `eventType eq "`+k.eventType+`"`)
+		}
 	}
 	id := quoteSCIM(q.UserID)
 	f := "(" + strings.Join(terms, " or ") + ") and (actor.id eq " + id + " or target.id eq " + id + ")"
@@ -153,7 +157,7 @@ func toDeviceAccessEvent(e *sdk.LogEvent, q DeviceAccessQuery) (DeviceAccessEven
 		return bad("unexpected event type or outcome")
 	}
 	kind, ok := deviceAccessKindFor(*e.EventType)
-	if !ok {
+	if !ok || q.MFAOnly && kind.eventType != eventTypeMFA {
 		return bad("unexpected event type or outcome")
 	}
 	if e.Uuid == nil || *e.Uuid == "" {
@@ -197,7 +201,7 @@ func toDeviceAccessEvent(e *sdk.LogEvent, q DeviceAccessQuery) (DeviceAccessEven
 		if s, ok := e.DebugContext.DebugData["factor"].(string); ok {
 			ev.Factor = detail(&s)
 			if strings.EqualFold(s, fastPassFactor) {
-				ev.Area = areaFastPass
+				ev.Area = AreaFastPass
 			}
 		}
 	}

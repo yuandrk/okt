@@ -162,6 +162,7 @@ var tenantArgs = map[string][]string{
 	"logs device-access": {"logs", "device-access", "--user", changesUserID},
 	"logs spray":         {"logs", "spray"},
 	"user timeline":      {"user", "timeline", changesUserID},
+	"user fastpass":      {"user", "fastpass", changesUserID},
 	"user troubleshoot":  {"user", "troubleshoot", changesUserID},
 	"whoami":             {"whoami"},
 	"event":              {"event", "5b8a1c2e-0d3f-4a6b-9c7d-1e2f3a4b5c6d"},
@@ -499,6 +500,13 @@ func TestTenantDirectRenderersSkippedFields(t *testing.T) {
 		"event": func(w *strings.Builder) error {
 			return printEventText(w, eventResult{Event: okta.LogEventDetail{UUID: "u" + h, Published: "p" + h, EventType: "e" + h, Severity: "s" + h,
 				Outcome: okta.EventOutcome{Result: "FAILURE" + h, Reason: "r" + h}, Actor: okta.EventParty{ID: "a" + h, Type: "t" + h}}})
+		},
+		"user fastpass": func(w *strings.Builder) error {
+			e := okta.DeviceAccessEvent{EventID: "e" + h, Published: "p" + h, Outcome: "FAILURE" + h, Reason: "r" + h, App: &okta.AppDetails{Name: "a" + h}, Device: &okta.DeviceRef{Name: "d" + h}}
+			return printUserFastPassText(w, userFastPassResult{UserID: "u" + h, Login: "l" + h, Status: fastPassFailing, Since: "s", Until: "u",
+				Factors: []okta.FactorDetail{{ID: "f" + h, Status: "ACTIVE" + h, DeviceName: "d" + h, Platform: "p" + h, Created: "c" + h}},
+				Devices: []fastPassDevice{{ID: "g" + h, DisplayName: "n" + h, Platform: "p" + h, OSVersion: "o" + h, Status: "s" + h}},
+				Usage:   fastPassUsage{LastSuccess: &e, LastProblem: &e, OtherFactors: []fastPassFactorUse{{"push" + h, 1}}}})
 		},
 		"user troubleshoot": func(w *strings.Builder) error {
 			return printUserTroubleshootText(w, userTroubleshootResult{UserID: "00u" + h, Login: "a", Status: "ACTIVE" + h, LastLogin: "t" + h, PasswordChanged: "t" + h, Since: "s" + h, Until: "u" + h,

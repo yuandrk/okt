@@ -92,6 +92,7 @@ var commandScopes = map[string][]string{
 	"user search":        {scopeUsers},                         // one page of users matching the text
 	"user factors":       {scopeUsers},                         // user lookup, enrolled factors
 	"user devices":       {scopeUsers},                         // user lookup, enrolled devices
+	"user fastpass":      {scopeLogs, scopeUsers},              // user lookup, factors, devices, then System Log (MFA events)
 	"user psso":          {scopeUsers, scopeDevices},           // user lookup, enrolled devices, OS accounts per computer
 	"group apps":         {scopeGroups},                        // group lookup, one page of assigned apps (okta.groups.read only)
 	"group empty":        {scopeGroups},                        // one page of groups with expanded stats (okta.groups.read only)

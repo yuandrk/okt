@@ -47,11 +47,10 @@ status, vendor name, created and last updated (RFC 3339 UTC) and, from the
 factor profile, only platform, device type, version and device name. Sorted by
 type, then id. Fields Okta does not report are omitted.
 
-"fastpass": true marks factorType signed_nonce. okt marks factorType signed_nonce as Okta Verify FastPass (Identity Engine);
-Okta documents that FastPass appears in the Factors API, but the type name is
-not confirmed in Okta's reference. "fastpass": true is therefore a hint, and
-its absence does not prove FastPass is not enrolled (classic orgs never show
-it). The Factors API is also not the full authenticator picture (see
+"fastpass": true marks factorType signed_nonce, which Okta's Factors API
+reference lists as Okta FastPass (Identity Engine). Its
+absence does not prove FastPass is not enrolled (classic orgs never show it). To see whether FastPass is used and works, run
+"okt user fastpass". The Factors API is also not the full authenticator picture (see
 docs/user-factors.md).
 
 Only an allowlist of fields is decoded: phone numbers, email addresses,

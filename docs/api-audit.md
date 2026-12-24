@@ -97,6 +97,7 @@ small fixtures are in [api-measurements.md](api-measurements.md).
 | `user diff` | `2 + P(Ga) + P(Gb)` (`Ga`, `Gb` = the two users' group counts). | Full pagination, fails closed. | Compares visible group sets by ID. |
 | `user peers` | at most 22: `GetUser`, one groups page (at most 20 groups), one members page (200) per scanned group (at most 20; the group named exactly `Everyone` is skipped). | Fixed bounds. | `source_incomplete` when any cursor is advertised; counts are then lower bounds. Exit 0 either way. A fan-out command like `admins`, with a smaller ceiling. |
 | `user timeline` | `1 + L + F`, with `L` and `F` each 1..10 log requests (section 4). | `--limit` and `--since` (7 d max) bound each source. | One failed source aborts, no partial merge. |
+| `user fastpass` | 4..13: `GetUser`, `ListFactorDetails`, `ListUserDevices`, then 1..10 log pages. | Factors, devices and the newest 100 MFA events, each with its own truncation flag. | A failed read aborts. |
 | `user troubleshoot` | 3..12: `GetUser`, `ListFactorDetails`, then 1..10 log pages. | Up to 200 factors and `--limit` recent failure or denial events. | A failed read aborts. Counts describe the returned sample, not an MFA or access verdict. |
 | `user access` | 2 for user and app page; if `g` apps have `GROUP` scope, add one shared membership page and `g` app-group pages. | 1..20 apps; each group list capped at 200. | A matching group is evidence, not proof of the original assignment source or effective access. |
 | `user search` | 1 `GET /users` with a single `search` expression. | One page (default 20, max 200); `next_cursor`. | Eventually consistent. A substring match does not establish identity. |
@@ -151,6 +152,7 @@ Every event is re-validated (type, outcome, window, order, duplicate UUID) and a
 | `app unused` scan | up to 50 pages of 1000. | 1..90 d. |
 | `group source` events | up to 10 pages of 100. | 1..90 d. |
 | `user timeline` | two independent log queries, each 1..10. | 7 d window, limit applied per source. |
+| `user fastpass` | one MFA query, 1..10 log requests after the user, factors and devices. | Up to 7 d (default), newest 100 MFA events. |
 | `user troubleshoot` | one failure query, 1..10 log requests after the user and factors. | Up to 7 d, 1..100 events across failures and denials combined. |
 | `doctor` log probe | 1, `limit=1`, last 5 min. | n/a |
 
@@ -170,7 +172,7 @@ Log-specific accuracy points:
 |---|---|---|
 | Small with ID lookups | `users`, `users stale`, `user search`, `apps`, `group apps`, `group empty`, `app get`, `app link`, `user factors`, `user devices`, `whoami`, `doctor`, `open` with `--print` | Up to 5 requests with IDs. App labels can require pagination. |
 | Small for small tenants, grows with data | `user get`, `access check` (including `--policies`), `user diff`, `app members`, `group members` (page mode) | Paginated or list-dependent: cost rises with group counts, list sizes and `--limit`. Completeness depends on truncation flags (section 6). |
-| Bounded fan-out | `group members --snapshot`, `group diff`, `app orphaned`, `users no-mfa` and `audit` (up to 21 each), `user peers` (up to 22), `user access` (up to 23), `group source` (up to 18), `logs failures`, `logs changes`, `user timeline` (up to 21), `user troubleshoot` (up to 12), `event` | Cost depends on tenant size. Stagger jobs and bound retries. |
+| Bounded fan-out | `group members --snapshot`, `group diff`, `app orphaned`, `users no-mfa` and `audit` (up to 21 each), `user peers` (up to 22), `user access` (up to 23), `group source` (up to 18), `logs failures`, `logs changes`, `user timeline` (up to 21), `user troubleshoot` (up to 12), `user fastpass` (up to 13), `event` | Cost depends on tenant size. Stagger jobs and bound retries. |
 | Heavy | `app unused`, `logs spray` (up to 10 x 1000 events), `admins` | Run on a schedule, not on every change. |
 | Not for CI | `logs failures --follow`, `init`, `login` | Long-running or interactive (`init`/`login` exit 2 `INTERACTIVE_REQUIRED` without a terminal). |
 | No Okta traffic | `describe`, `config`, `mac status`, `update` (GitHub only); `logout` (**writes local state**) | `logout` deletes the saved session, so avoid it on a shared CI runner profile. |

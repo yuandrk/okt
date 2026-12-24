@@ -81,6 +81,7 @@ Case names say what the argument is: a login or name ("label") versus a direct I
 | `logs device-access --user` | 2 | `GET /users/{id}`, `/logs` |
 | `logs spray` | 1 | `GET /logs` |
 | `user timeline` | 3 | `GET /users/{id}`, 2x `/logs` |
+| `user fastpass` | 4 | One user lookup, `GET /users/{id}/factors`, `GET /users/{id}/devices`, `GET /logs` |
 | `user troubleshoot` | 3 | One user lookup, `GET /users/{id}/factors`, `GET /logs` |
 | `user access` (one group-assigned app) | 4 | One user lookup, `GET /apps` with the expanded assignment, `GET /users/{id}/groups`, `GET /apps/{id}/groups` |
 | `event <uuid>` | 1 | `GET /logs` |

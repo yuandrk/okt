@@ -138,3 +138,16 @@ func TestDeviceAccessInvalidQueriesSendNothing(t *testing.T) {
 		t.Errorf("requests = %d", len(srv.reqs))
 	}
 }
+
+func TestDeviceAccessMFAOnly(t *testing.T) {
+	q := testDeviceAccessQuery(DeviceOutcomeAll)
+	q.MFAOnly = true
+	if f, want := deviceAccessFilter(q), `(eventType eq "user.authentication.auth_via_mfa") and (actor.id eq `; !strings.HasPrefix(f, want) || strings.Contains(f, "platform_sso") {
+		t.Errorf("filter = %s", f)
+	}
+	ev := deviceEventJSON(5, "device.platform_sso.authentication", testUserID, "SUCCESS", "", "")
+	r := newTestReader(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { logPage(w, "", ev) }), Options{NoRetries: true})
+	if res, err := r.ListDeviceAccessEvents(context.Background(), q); !errors.Is(err, ErrAPI) || len(res.Events) != 0 {
+		t.Errorf("an event outside the filter must fail closed: %+v %v", res, err)
+	}
+}

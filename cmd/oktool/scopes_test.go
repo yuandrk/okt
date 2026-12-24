@@ -39,6 +39,7 @@ var commandArgs = map[string][]string{
 	"apps":               {"apps", "-o", "json"},
 	"user factors":       {"user", "factors", "alice@example.com", "-o", "json"},
 	"user devices":       {"user", "devices", "alice@example.com", "-o", "json"},
+	"user fastpass":      {"user", "fastpass", changesUserID, "-o", "json"},
 	"user psso":          {"user", "psso", "alice@example.com", "-o", "json"},
 	"user diff":          {"user", "diff", "alice@example.com", "bob@example.com", "-o", "json"},
 	"user peers":         {"user", "peers", "alice@example.com", "-o", "json"},
@@ -280,7 +281,7 @@ func TestLoginRecordsTheGrantedSubsetAndGatesOnIt(t *testing.T) {
 func TestDescribeHasPerCommandRequiredScopes(t *testing.T) {
 	d := buildDescribe(newRootCmd(&rootOptions{deps: depsWith(emptyEnv, nil)}))
 	want := map[string]string{
-		"why": "okta.apps.read,okta.users.read", "access check": "okta.apps.read,okta.users.read", "user get": "okta.users.read", "users": "okta.users.read", "users stale": "okta.users.read", "users no-mfa": "okta.users.read", "audit": "okta.users.read", "user diff": "okta.users.read", "user peers": "okta.groups.read,okta.users.read", "user access": "okta.apps.read,okta.users.read", "user search": "okta.users.read", "user factors": "okta.users.read", "user devices": "okta.users.read", "user psso": "okta.devices.read,okta.users.read",
+		"why": "okta.apps.read,okta.users.read", "access check": "okta.apps.read,okta.users.read", "user get": "okta.users.read", "users": "okta.users.read", "users stale": "okta.users.read", "users no-mfa": "okta.users.read", "audit": "okta.users.read", "user diff": "okta.users.read", "user peers": "okta.groups.read,okta.users.read", "user access": "okta.apps.read,okta.users.read", "user search": "okta.users.read", "user factors": "okta.users.read", "user devices": "okta.users.read", "user psso": "okta.devices.read,okta.users.read", "user fastpass": "okta.logs.read,okta.users.read",
 		"group apps": "okta.groups.read", "group members": "okta.groups.read", "group empty": "okta.groups.read", "group diff": "okta.groups.read", "group source": "okta.groups.read,okta.logs.read,okta.users.read", "app get": "okta.apps.read", "app link": "okta.apps.read", "app members": "okta.apps.read", "app orphaned": "okta.apps.read", "app unused": "okta.apps.read,okta.logs.read", "apps": "okta.apps.read", "open user": "okta.users.read", "open app": "okta.apps.read", "open group": "okta.groups.read", "admins": "okta.roles.read,okta.users.read",
 		"logs failures": "okta.logs.read", "logs spray": "okta.logs.read", "logs changes": "okta.logs.read,okta.users.read", "logs device-access": "okta.logs.read,okta.users.read", "user timeline": "okta.logs.read,okta.users.read", "user troubleshoot": "okta.logs.read,okta.users.read", "event": "okta.logs.read",
 	}

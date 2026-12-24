@@ -516,6 +516,8 @@ func costCases() []costCase {
 			want: reqs{logs: 1}},
 		{name: "user timeline (user ID)", cmd: "user timeline", args: []string{"user", "timeline", aID, "-o", "json"},
 			want: reqs{uid: 1, logs: 2}},
+		{name: "user fastpass (user ID)", cmd: "user fastpass", args: []string{"user", "fastpass", aID, "-o", "json"},
+			want: reqs{uid: 1, "GET /api/v1/users/{id}/factors": 1, "GET /api/v1/users/{id}/devices": 1, logs: 1}},
 		{name: "user troubleshoot (user ID)", cmd: "user troubleshoot", args: []string{"user", "troubleshoot", aID, "-o", "json"},
 			want: reqs{uid: 1, "GET /api/v1/users/{id}/factors": 1, logs: 1}},
 		{name: "event", cmd: "event", args: []string{"event", ev, "-o", "json"},
