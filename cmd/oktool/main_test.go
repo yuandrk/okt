@@ -47,6 +47,8 @@ type fakeReader struct {
 	sprayErr     error
 	sprayQuery   *okta.SprayQuery
 	changesQuery *okta.UserChangesQuery
+	deviceEvents okta.DeviceAccessEvents
+	deviceQuery  *okta.DeviceAccessQuery
 	// app unused: served by ScanAppSSO.
 	sso      okta.AppSSOScan
 	ssoErr   error
@@ -202,6 +204,10 @@ func (f *fakeReader) ListSessionStartFailures(_ context.Context, q okta.SessionF
 func (f *fakeReader) ListSignInFailuresByIP(_ context.Context, q okta.SprayQuery) (okta.SprayResult, error) {
 	f.sprayQuery = &q
 	return f.spray, f.sprayErr
+}
+func (f *fakeReader) ListDeviceAccessEvents(_ context.Context, q okta.DeviceAccessQuery) (okta.DeviceAccessEvents, error) {
+	f.deviceQuery = &q
+	return f.deviceEvents, f.err
 }
 func (f *fakeReader) ListUserChanges(_ context.Context, q okta.UserChangesQuery) (okta.UserChanges, error) {
 	f.changesQuery = &q
@@ -525,7 +531,7 @@ func TestDescribeJSON(t *testing.T) {
 			t.Errorf("%s not read_only", c.Command)
 		}
 	}
-	if got := strings.Join(cmds, ","); got != "access check,admins,app get,app link,app members,app orphaned,app unused,apps,audit,config,describe,doctor,event,group apps,group diff,group empty,group members,group source,init,login,logout,logs changes,logs failures,logs spray,open app,open group,open user,update,user access,user devices,user diff,user factors,user get,user peers,user search,user timeline,user troubleshoot,users,users no-mfa,users stale,whoami,why" {
+	if got := strings.Join(cmds, ","); got != "access check,admins,app get,app link,app members,app orphaned,app unused,apps,audit,config,describe,doctor,event,group apps,group diff,group empty,group members,group source,init,login,logout,logs changes,logs device-access,logs failures,logs spray,open app,open group,open user,update,user access,user devices,user diff,user factors,user get,user peers,user search,user timeline,user troubleshoot,users,users no-mfa,users stale,whoami,why" {
 		t.Errorf("commands = %s", got)
 	}
 	reasons := map[string]bool{}

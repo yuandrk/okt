@@ -279,7 +279,7 @@ func TestInitThenLogsUsesBearerSession(t *testing.T) {
 
 	// config explains the mode without leaking.
 	_, cfgOut, _ := runCLI(t, w.deps(nil), "config", "-o", "json")
-	for _, want := range []string{`"auth_mode":"browser_session"`, `"session":"active"`, `"applies_to":["access check","admins","app get","app link","app members","app orphaned","app unused","apps","audit","event","group apps","group diff","group empty","group members","group source","logs changes","logs failures","logs spray","open app","open group","open user","user access","user devices","user diff","user factors","user get","user peers","user search","user timeline","user troubleshoot","users","users no-mfa","users stale","why"]`, `"scope":"` + auth.Scope + `"`, `"granted_scopes":[`} {
+	for _, want := range []string{`"auth_mode":"browser_session"`, `"session":"active"`, `"applies_to":["access check","admins","app get","app link","app members","app orphaned","app unused","apps","audit","event","group apps","group diff","group empty","group members","group source","logs changes","logs device-access","logs failures","logs spray","open app","open group","open user","user access","user devices","user diff","user factors","user get","user peers","user search","user timeline","user troubleshoot","users","users no-mfa","users stale","why"]`, `"scope":"` + auth.Scope + `"`, `"granted_scopes":[`} {
 		if !strings.Contains(compact(cfgOut), want) {
 			t.Errorf("config missing %s: %s", want, cfgOut)
 		}
@@ -759,7 +759,7 @@ func TestLogoutIsIdempotentAndHonest(t *testing.T) {
 func TestDescribeListsSSWSCommandsAndConfigIsNotReadiness(t *testing.T) {
 	d := buildDescribe(newRootCmd(&rootOptions{deps: depsWith(emptyEnv, nil)}))
 	got := strings.Join(d.AuthModes[0].Commands, ",")
-	if got != "access check,admins,app get,app link,app members,app orphaned,app unused,apps,audit,doctor,event,group apps,group diff,group empty,group members,group source,logs changes,logs failures,logs spray,open app,open group,open user,user access,user devices,user diff,user factors,user get,user peers,user search,user timeline,user troubleshoot,users,users no-mfa,users stale,whoami,why" || strings.Join(d.AuthModes[1].Commands, ",") != got {
+	if got != "access check,admins,app get,app link,app members,app orphaned,app unused,apps,audit,doctor,event,group apps,group diff,group empty,group members,group source,logs changes,logs device-access,logs failures,logs spray,open app,open group,open user,user access,user devices,user diff,user factors,user get,user peers,user search,user timeline,user troubleshoot,users,users no-mfa,users stale,whoami,why" || strings.Join(d.AuthModes[1].Commands, ",") != got {
 		t.Errorf("auth modes: %v", d.AuthModes)
 	}
 	w := newWorld(t)

@@ -449,6 +449,10 @@ func (d debugReader) ListSessionStartFailures(ctx context.Context, q okta.Sessio
 	return track(d, ctx, "list_session_start_failures", func() (okta.SessionFailures, error) { return d.Reader.ListSessionStartFailures(ctx, q) },
 		func(v okta.SessionFailures) stageInfo { return truncOf(len(v.Events), v.Truncated) })
 }
+func (d debugReader) ListDeviceAccessEvents(ctx context.Context, q okta.DeviceAccessQuery) (okta.DeviceAccessEvents, error) {
+	return track(d, ctx, "list_device_access_events", func() (okta.DeviceAccessEvents, error) { return d.Reader.ListDeviceAccessEvents(ctx, q) },
+		func(v okta.DeviceAccessEvents) stageInfo { return truncOf(len(v.Events), v.Truncated) })
+}
 func (d debugReader) ListUserChanges(ctx context.Context, q okta.UserChangesQuery) (okta.UserChanges, error) {
 	return track(d, ctx, "list_user_changes", func() (okta.UserChanges, error) { return d.Reader.ListUserChanges(ctx, q) },
 		func(v okta.UserChanges) stageInfo { return truncOf(len(v.Events), v.Truncated) })

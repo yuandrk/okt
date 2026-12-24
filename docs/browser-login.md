@@ -24,8 +24,8 @@ mutations; `init`/`login`/`logout` do write local state, see below).
 
    | Scope | Used by |
    | --- | --- |
-   | `okta.logs.read` | `logs failures`, `logs changes`, `user troubleshoot`, `app unused`, `event` (System Log) |
-   | `okta.users.read` | users, their groups and MFA factors: `audit`, `users --status`, `users stale`, `users no-mfa`, `user search`, `user get`, `user access`, `user troubleshoot`, `user diff`, `access check`, `logs changes`, and the admin's login and status in `admins` |
+   | `okta.logs.read` | `logs failures`, `logs changes`, `logs device-access`, `user troubleshoot`, `app unused`, `event` (System Log) |
+   | `okta.users.read` | users, their groups and MFA factors: `audit`, `users --status`, `users stale`, `users no-mfa`, `user search`, `user get`, `user access`, `user troubleshoot`, `user diff`, `access check`, `logs changes`, `logs device-access`, and the admin's login and status in `admins` |
    | `okta.groups.read` | `group members` (also `--snapshot`), `group diff`, `group apps`, `group empty` |
    | `okta.apps.read` | `user access`, `app members`, `app orphaned`, `app unused`, `access check` (apps, assignments, app groups) |
    | `okta.roles.read` | `admins` (role assignees and their roles) |

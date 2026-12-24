@@ -114,6 +114,7 @@ on each command or set `OKTOOL_PROFILE=prod` for the shell session.
 | [List assigned applications](docs/user-access.md) | `okt user access alice@example.com` |
 | [Review recent account changes and sign-in failures](docs/user-timeline.md) | `okt user timeline alice@example.com` |
 | [Follow failed sign-ins](docs/logs.md#follow) | `okt logs failures --user alice@example.com --follow` |
+| [Trace FastPass, Platform SSO and Desktop MFA problems](docs/logs-device-access.md) | `okt logs device-access --user alice@example.com` |
 | [Compare group memberships](docs/user-diff.md) | `okt user diff alice@example.com bob@example.com` |
 | [Inspect application assignments](docs/app-members.md) | `okt app members Slack` |
 | [Review one page of active users for stale logins and missing active factors](docs/audit.md) | `okt audit --days 90` |

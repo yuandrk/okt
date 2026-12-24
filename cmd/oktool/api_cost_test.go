@@ -506,6 +506,8 @@ func costCases() []costCase {
 			want: reqs{logs: 1}},
 		{name: "logs changes (user ID)", cmd: "logs changes", args: []string{"logs", "changes", "--user", aID, "-o", "json"},
 			want: reqs{uid: 1, logs: 1}},
+		{name: "logs device-access (user ID)", cmd: "logs device-access", args: []string{"logs", "device-access", "--user", aID, "-o", "json"},
+			want: reqs{uid: 1, logs: 1}},
 		{name: "logs spray", cmd: "logs spray", args: []string{"logs", "spray", "-o", "json"},
 			want: reqs{logs: 1}},
 		{name: "user timeline (user ID)", cmd: "user timeline", args: []string{"user", "timeline", aID, "-o", "json"},

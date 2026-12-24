@@ -29,6 +29,7 @@ Paths below start at `result`, not the envelope. `[]` denotes each array item. C
 | Which apps are assigned? | `okt user access <user> -o json` | `apps[].via`, `apps[].matched_groups`, `apps_truncated`. Resume with `next_cursor` only for more apps. Check `rows_incomplete`, `user_groups_incomplete` and each row's `incomplete` separately. |
 | Account status and groups? | `okt user get <user> -o json` | `user.status`, `groups`, `groups_truncated` |
 | Enrolled factors and FastPass hint? | `okt user factors <user> -o json` | `factors[].status`, `factors[].fastpass`, `truncated` |
+| Why did FastPass, Platform SSO or Desktop MFA fail? | `okt logs device-access --user <user> --since 24h -o json` | `events[].area`, `events[].outcome`, `events[].reason`, `events[].factor`, `truncated` |
 | Which devices are managed? | `okt user devices <user> -o json` | `devices[].status`, `devices[].managed`, `truncated` |
 | How do two users' groups differ? | `okt user diff <a> <b> -o json` | `only_a`, `only_b`, `common_count` |
 | Who shares the most groups? | `okt user peers <user> -o json` | `peers[].shared_count`, `source_incomplete`, `display_truncated` |

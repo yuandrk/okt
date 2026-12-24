@@ -77,6 +77,7 @@ Case names say what the argument is: a login or name ("label") versus a direct I
 | `admins` (25 admins) | 51 | 1 assignee list, then per admin 1 `GET /users/{id}` and 1 `/users/{id}/roles` (25 + 25) |
 | `logs failures --user` | 1 | `GET /logs` |
 | `logs changes --user` | 2 | `GET /users/{id}`, `/logs` |
+| `logs device-access --user` | 2 | `GET /users/{id}`, `/logs` |
 | `logs spray` | 1 | `GET /logs` |
 | `user timeline` | 3 | `GET /users/{id}`, 2x `/logs` |
 | `user troubleshoot` | 3 | One user lookup, `GET /users/{id}/factors`, `GET /logs` |

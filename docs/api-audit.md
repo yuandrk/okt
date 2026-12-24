@@ -66,7 +66,7 @@ except the policy simulation and the OAuth token exchange.
 | `GetGroupMemberMatch` | GET | `/api/v1/groups/{id}/users?search=<field> eq "x"&limit=2` (field `profile.login` or `id`) |
 | `ListGroupMembers`, `ListGroupMembersPage` | GET | `/api/v1/groups/{id}/users?limit<=200&after=` |
 | `ListAdmins` | GET | `/api/v1/iam/assignees/users?limit<=200&after=`, then per user `/api/v1/users/{id}/roles` and `/api/v1/users/{id}` |
-| System Log readers: `ListSessionStartFailures`, `ListUserChanges`, `ListGroupMembershipEvents`, `ListSignInFailuresByIP`, `ScanAppSSO`, `GetLogEvent` | GET | `/api/v1/logs?filter=&since=` on the first page, `after=` on later pages, plus `until=&sortOrder=DESCENDING&limit=` (page size per section 4) |
+| System Log readers: `ListSessionStartFailures`, `ListUserChanges`, `ListDeviceAccessEvents`, `ListGroupMembershipEvents`, `ListSignInFailuresByIP`, `ScanAppSSO`, `GetLogEvent` | GET | `/api/v1/logs?filter=&since=` on the first page, `after=` on later pages, plus `until=&sortOrder=DESCENDING&limit=` (page size per section 4) |
 | `GetGroupRule` | GET | `/api/v1/groups/rules/{ruleId}` |
 | `GetPolicySimulation` (`access check --policies`) | **POST** | `/api/v1/policies/simulate?expand=EVALUATED`, read-only evaluation, one request object |
 | `ProbeRead` (`doctor`) | GET | `/api/v1/users`, `/groups`, `/apps`, `/logs?since=now-5m`, `/iam/assignees/users`, each `limit=1` |
@@ -142,6 +142,7 @@ Every event is re-validated (type, outcome, window, order, duplicate UUID) and a
 | `logs failures --user` or `--app` | 1..10, usually 1 (limit 1..100 plus lookahead). No `GetUser`: the supplied login or ID goes straight into the filter, so a login that does not exist returns an empty result (not `NOT_FOUND`) and events recorded under an older login are not matched. | `--since` at most 7 d (`MaxLogWindow`). `--outcome`, `--with-success`, `--details` change the filter, not the request count. |
 | `logs failures --follow` | One query (limit 100, 1..10 requests) per poll every 15 s for `--for` up to 2 h: about 480 polls at most (2 h / 15 s). | Poll windows overlap by 2 min, lookback capped at 10 min, dedupe of 5000 entries. On `RATE_LIMITED` the interval doubles up to 2 min and the missed window is re-read; other errors stop it. Long-running; not for CI. |
 | `logs changes` | `GetUser` + 1..10. | `--limit` 1..100, `--since` up to 7 d, allowlisted change types, `SUCCESS` only. |
+| `logs device-access` | `GetUser` + 1..10. | `--limit` 1..100, `--since` up to 7 d, allowlisted device, MFA and device session types. |
 | `logs spray` | 1..10 pages of 1000 events (`SprayMaxPages`). | `truncated=true` when the 10th page still has `next`: only the newest 10000 failures were aggregated and per-IP counts are lower bounds. `--min-users` 2..1000, `--top` 1..100. |
 | `event <uuid>` | 1..10, usually 1. | Window up to 90 d. `NOT_FOUND` notes that very recent events may not be indexed and retention may be shorter. |
 | `app unused` scan | up to 50 pages of 1000. | 1..90 d. |

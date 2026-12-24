@@ -28,7 +28,7 @@ func newLogsCmd(opts *rootOptions) *cobra.Command {
 		Annotations: readOnly,
 		RunE:        func(cmd *cobra.Command, args []string) error { return cmd.Help() },
 	}
-	cmd.AddCommand(newLogsFailuresCmd(opts), newLogsChangesCmd(opts), newLogsSprayCmd(opts))
+	cmd.AddCommand(newLogsFailuresCmd(opts), newLogsChangesCmd(opts), newLogsDeviceAccessCmd(opts), newLogsSprayCmd(opts))
 	return cmd
 }
 

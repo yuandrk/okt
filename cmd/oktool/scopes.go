@@ -75,40 +75,41 @@ func neededScopes(cmd *cobra.Command) []string {
 // is only used when it was granted all of them, and its token is never sent
 // to an endpoint outside this set (see scopeGuard).
 var commandScopes = map[string][]string{
-	"access check":      {scopeUsers, scopeApps},              // user, user groups, factors; app, assignment, app groups
-	"why":               {scopeUsers, scopeApps},              // legacy alias of access check
-	"user get":          {scopeUsers},                         // user, user groups, factors
-	"users":             {scopeUsers},                         // one page of users in one status
-	"users stale":       {scopeUsers},                         // one page of ACTIVE users, filtered locally by last login
-	"users no-mfa":      {scopeUsers},                         // one page of ACTIVE users, one factors read per ACTIVE row
-	"audit":             {scopeUsers},                         // one page of ACTIVE users, one factors read per ACTIVE row
-	"apps":              {scopeApps},                          // one page of apps
-	"user diff":         {scopeUsers},                         // two users and their groups
-	"user access":       {scopeUsers, scopeApps},              // user lookup, one page of assigned apps, then (GROUP rows) user groups and assigned groups
-	"user peers":        {scopeUsers, scopeGroups},            // user lookup, one page of user groups, one page of members per group
-	"user search":       {scopeUsers},                         // one page of users matching the text
-	"user factors":      {scopeUsers},                         // user lookup, enrolled factors
-	"user devices":      {scopeUsers},                         // user lookup, enrolled devices
-	"group apps":        {scopeGroups},                        // group lookup, one page of assigned apps (okta.groups.read only)
-	"group empty":       {scopeGroups},                        // one page of groups with expanded stats (okta.groups.read only)
-	"group members":     {scopeGroups},                        // group lookup, members (also --snapshot)
-	"group diff":        {scopeGroups},                        // two group lookups, complete members of each
-	"group source":      {scopeUsers, scopeGroups, scopeLogs}, // user and group lookup, user groups, System Log, group rule
-	"app get":           {scopeApps},                          // app lookup, configuration
-	"app link":          {scopeApps},                          // app lookup, end-user launch links
-	"app members":       {scopeApps},                          // app lookup, assigned users and groups
-	"app orphaned":      {scopeApps},                          // one page of apps, then per-app assignment presence (okta.apps.read only)
-	"app unused":        {scopeApps, scopeLogs},               // app lookup, assigned users, then System Log SSO events
-	"open user":         {scopeUsers},                         // user lookup only
-	"open app":          {scopeApps},                          // app lookup only
-	"open group":        {scopeGroups},                        // group lookup only
-	"admins":            {scopeRoles, scopeUsers},             // assignees and roles; login and status per admin
-	"user timeline":     {scopeLogs, scopeUsers},              // user lookup, then System Log (changes + failures)
-	"user troubleshoot": {scopeLogs, scopeUsers},              // user lookup, factors, then System Log (failures + denials)
-	"logs failures":     {scopeLogs},
-	"logs changes":      {scopeLogs, scopeUsers}, // user lookup, then System Log
-	"logs spray":        {scopeLogs},
-	"event":             {scopeLogs}, // one System Log event by UUID
+	"access check":       {scopeUsers, scopeApps},              // user, user groups, factors; app, assignment, app groups
+	"why":                {scopeUsers, scopeApps},              // legacy alias of access check
+	"user get":           {scopeUsers},                         // user, user groups, factors
+	"users":              {scopeUsers},                         // one page of users in one status
+	"users stale":        {scopeUsers},                         // one page of ACTIVE users, filtered locally by last login
+	"users no-mfa":       {scopeUsers},                         // one page of ACTIVE users, one factors read per ACTIVE row
+	"audit":              {scopeUsers},                         // one page of ACTIVE users, one factors read per ACTIVE row
+	"apps":               {scopeApps},                          // one page of apps
+	"user diff":          {scopeUsers},                         // two users and their groups
+	"user access":        {scopeUsers, scopeApps},              // user lookup, one page of assigned apps, then (GROUP rows) user groups and assigned groups
+	"user peers":         {scopeUsers, scopeGroups},            // user lookup, one page of user groups, one page of members per group
+	"user search":        {scopeUsers},                         // one page of users matching the text
+	"user factors":       {scopeUsers},                         // user lookup, enrolled factors
+	"user devices":       {scopeUsers},                         // user lookup, enrolled devices
+	"group apps":         {scopeGroups},                        // group lookup, one page of assigned apps (okta.groups.read only)
+	"group empty":        {scopeGroups},                        // one page of groups with expanded stats (okta.groups.read only)
+	"group members":      {scopeGroups},                        // group lookup, members (also --snapshot)
+	"group diff":         {scopeGroups},                        // two group lookups, complete members of each
+	"group source":       {scopeUsers, scopeGroups, scopeLogs}, // user and group lookup, user groups, System Log, group rule
+	"app get":            {scopeApps},                          // app lookup, configuration
+	"app link":           {scopeApps},                          // app lookup, end-user launch links
+	"app members":        {scopeApps},                          // app lookup, assigned users and groups
+	"app orphaned":       {scopeApps},                          // one page of apps, then per-app assignment presence (okta.apps.read only)
+	"app unused":         {scopeApps, scopeLogs},               // app lookup, assigned users, then System Log SSO events
+	"open user":          {scopeUsers},                         // user lookup only
+	"open app":           {scopeApps},                          // app lookup only
+	"open group":         {scopeGroups},                        // group lookup only
+	"admins":             {scopeRoles, scopeUsers},             // assignees and roles; login and status per admin
+	"user timeline":      {scopeLogs, scopeUsers},              // user lookup, then System Log (changes + failures)
+	"user troubleshoot":  {scopeLogs, scopeUsers},              // user lookup, factors, then System Log (failures + denials)
+	"logs failures":      {scopeLogs},
+	"logs changes":       {scopeLogs, scopeUsers}, // user lookup, then System Log
+	"logs device-access": {scopeLogs, scopeUsers}, // user lookup, then System Log
+	"logs spray":         {scopeLogs},
+	"event":              {scopeLogs}, // one System Log event by UUID
 }
 
 // methodScopes maps each Reader method to the scopes its endpoints need.
@@ -144,6 +145,7 @@ var methodScopes = map[string][]string{
 	"ListAdmins":                {scopeRoles, scopeUsers},
 	"ListSessionStartFailures":  {scopeLogs},
 	"ListUserChanges":           {scopeLogs},
+	"ListDeviceAccessEvents":    {scopeLogs},
 	"ListGroupMembershipEvents": {scopeLogs},
 	"GetGroupRule":              {scopeGroups},
 	"ListSignInFailuresByIP":    {scopeLogs},
@@ -368,6 +370,13 @@ func (g scopeGuard) ListSessionStartFailures(ctx context.Context, q okta.Session
 	}
 	return g.Reader.ListSessionStartFailures(ctx, q)
 }
+func (g scopeGuard) ListDeviceAccessEvents(ctx context.Context, q okta.DeviceAccessQuery) (okta.DeviceAccessEvents, error) {
+	if err := g.ok("ListDeviceAccessEvents"); err != nil {
+		return okta.DeviceAccessEvents{}, err
+	}
+	return g.Reader.ListDeviceAccessEvents(ctx, q)
+}
+
 func (g scopeGuard) ListUserChanges(ctx context.Context, q okta.UserChangesQuery) (okta.UserChanges, error) {
 	if err := g.ok("ListUserChanges"); err != nil {
 		return okta.UserChanges{}, err
