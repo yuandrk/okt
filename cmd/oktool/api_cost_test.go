@@ -525,12 +525,13 @@ func costCases() []costCase {
 
 // Commands in the describe inventory that never reach Okta, with the reason.
 var costLocalCommands = map[string]string{
-	"config":   "local: prints effective configuration, no reader",
-	"describe": "local: prints the command contract",
-	"init":     "local/auth: interactive browser sign-in; talks to the OAuth endpoints, not the Management API; not measurable offline",
-	"login":    "local/auth: interactive browser sign-in; not measurable offline",
-	"logout":   "local: deletes the saved session from the OS secure store",
-	"update":   "local: checks GitHub releases through the gh CLI (GitHub only, never Okta)",
+	"config":     "local: prints effective configuration, no reader",
+	"describe":   "local: prints the command contract",
+	"init":       "local/auth: interactive browser sign-in; talks to the OAuth endpoints, not the Management API; not measurable offline",
+	"login":      "local/auth: interactive browser sign-in; not measurable offline",
+	"logout":     "local: deletes the saved session from the OS secure store",
+	"mac status": "local: reads this Mac only, no reader",
+	"update":     "local: checks GitHub releases through the gh CLI (GitHub only, never Okta)",
 }
 
 type costResult struct {

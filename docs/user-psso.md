@@ -42,7 +42,8 @@ account Okta links to this user: `id`, `username`, `status`, `last_seen` and
 ## Limits
 
 - No enrollment means Okta reports none. It does not show whether the Mac has a
-  Platform SSO profile. On the Mac, run `app-sso platform -s`.
+  Platform SSO profile. On the Mac, run
+  [`okt mac status`](mac-status.md).
 - To see why an enrollment failed, use [`okt logs device-access`](logs-device-access.md).
 - Requests: the user, their devices, then one per computer, at most 10
   computers. `truncated` is true when more devices exist.

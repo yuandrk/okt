@@ -174,6 +174,7 @@ var noTenantText = map[string]string{
 	"config":     "local configuration only (org URL and profile come from the user's own files or environment)",
 	"doctor":     "fixed check names and fix hints; no tenant data is printed",
 	"logout":     "local state only",
+	"mac status": "reads this Mac only; prints allowlisted plain values, no tenant data",
 	"update":     "prints only a validated release tag and the build version; no tenant data",
 	"init":       "interactive; never runs in text or CSV automation",
 	"login":      "interactive; never runs in text or CSV automation",

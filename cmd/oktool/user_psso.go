@@ -54,7 +54,7 @@ computer are only counted (other_accounts).
 
 No enrollment means Okta reports none, not that the Mac has no Platform SSO
 profile: MDM profiles and local state are visible only on the Mac
-("app-sso platform -s").
+("okt mac status").
 
 Requests: the user, their devices, then one per computer, at most %d
 computers ("truncated" says when more exist).

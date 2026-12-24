@@ -162,8 +162,8 @@ Run "okt describe -o json" for the full machine-readable contract.`,
 			if opts.defaultsErr != nil && !tolerantOfBadDefaults(cmd) {
 				return opts.defaultsErr
 			}
-			// update never touches Okta: a bad profile must not block it.
-			if commandName(cmd) != "update" {
+			// These never touch Okta: a bad profile must not block them.
+			if name := commandName(cmd); name != "update" && name != "mac status" {
 				if err := opts.resolveProfile(cmd); err != nil {
 					return err
 				}
@@ -219,6 +219,7 @@ Run "okt describe -o json" for the full machine-readable contract.`,
 		newOpenCmd(opts),
 		newLogsCmd(opts),
 		newEventCmd(opts),
+		newMacCmd(opts),
 		newDescribeCmd(opts),
 		newUpdateCmd(opts),
 	)
@@ -229,7 +230,7 @@ Run "okt describe -o json" for the full machine-readable contract.`,
 // themselves; describe never reads it.
 func tolerantOfBadDefaults(cmd *cobra.Command) bool {
 	switch commandName(cmd) {
-	case "config", "doctor", "describe", "update", "help":
+	case "config", "doctor", "describe", "mac status", "update", "help":
 		return true
 	}
 	return strings.HasPrefix(commandName(cmd), "completion")

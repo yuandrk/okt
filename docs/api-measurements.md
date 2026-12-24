@@ -110,6 +110,7 @@ The test cross-checks the `describe -o json` inventory: every command must eithe
 | --- | --- |
 | `config` | Local: prints the effective configuration, builds no reader. |
 | `describe` | Local: prints the command contract. |
+| `mac status` | Local: reads this Mac only, builds no reader. |
 | `update` | GitHub only: checks the latest release through `gh`; no Okta reader. |
 | `logout` | Local: deletes the saved session from the OS secure store. |
 | `init`, `login` | Auth: interactive browser sign-in against the OAuth endpoints, not the Management API; cannot run offline without a browser. |

@@ -122,6 +122,7 @@ small fixtures are in [api-measurements.md](api-measurements.md).
 | `doctor` | at most 5, sequential, `limit=1`, 15 s per probe. | None. | Browser mode skips areas whose scope is missing. A 2xx whose item cannot be decoded counts as OK. A 403, 429 or network failure is a failed check, exit 1. |
 | `config`, `describe` | 0 Okta requests, no local writes. | n/a | n/a |
 | `update` | 0 Okta requests. Explicit GitHub release lookup via `gh`. | No release assets downloaded. | Okta request budgets and statistics do not cover GitHub. |
+| `mac status` | 0 Okta requests, no network, no local writes. | Four fixed macOS tools, 10 s each. | macOS only, elsewhere `USAGE`. Needs no credentials. |
 | `logout` | 0 Okta requests. **Writes local state**: deletes the saved session from the OS secure store. | n/a | `writes_local_state` in `describe`. |
 | `init`, `login` | Browser authorize plus one `/oauth2/v1/token` POST; no Management API request. | n/a | Write local profile and secure store; interactive; exit 2 `INTERACTIVE_REQUIRED` without a terminal. |
 
@@ -172,7 +173,7 @@ Log-specific accuracy points:
 | Bounded fan-out | `group members --snapshot`, `group diff`, `app orphaned`, `users no-mfa` and `audit` (up to 21 each), `user peers` (up to 22), `user access` (up to 23), `group source` (up to 18), `logs failures`, `logs changes`, `user timeline` (up to 21), `user troubleshoot` (up to 12), `event` | Cost depends on tenant size. Stagger jobs and bound retries. |
 | Heavy | `app unused`, `logs spray` (up to 10 x 1000 events), `admins` | Run on a schedule, not on every change. |
 | Not for CI | `logs failures --follow`, `init`, `login` | Long-running or interactive (`init`/`login` exit 2 `INTERACTIVE_REQUIRED` without a terminal). |
-| No Okta traffic | `describe`, `config`, `update` (GitHub only); `logout` (**writes local state**) | `logout` deletes the saved session, so avoid it on a shared CI runner profile. |
+| No Okta traffic | `describe`, `config`, `mac status`, `update` (GitHub only); `logout` (**writes local state**) | `logout` deletes the saved session, so avoid it on a shared CI runner profile. |
 
 Concurrency: Okta limits are overlapping buckets and include concurrent-request limits (see section 1), so
 parallel jobs on one org can hit limits that a single sequential `okt` never would. Stagger heavy commands.
