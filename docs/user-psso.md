@@ -1,5 +1,9 @@
 # `okt user psso`
 
+> **Experimental since v1.1.0.** Tested only with synthetic data, not on a live Okta org.
+> The response format comes from Okta's OpenAPI specification.
+> Output may change in a minor release.
+
 Read-only answer to "on which computers is this user enrolled in Platform SSO
 or Desktop MFA, in which mode, and when did it last work?".
 

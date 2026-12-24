@@ -114,14 +114,18 @@ on each command or set `OKTOOL_PROFILE=prod` for the shell session.
 | [List assigned applications](docs/user-access.md) | `okt user access alice@example.com` |
 | [Review recent account changes and sign-in failures](docs/user-timeline.md) | `okt user timeline alice@example.com` |
 | [Follow failed sign-ins](docs/logs.md#follow) | `okt logs failures --user alice@example.com --follow` |
-| [Trace FastPass, Platform SSO and Desktop MFA problems](docs/logs-device-access.md) | `okt logs device-access --user alice@example.com` |
-| [Check whether FastPass works for a user](docs/user-fastpass.md) | `okt user fastpass alice@example.com` |
-| [Show Platform SSO and Desktop MFA enrollments](docs/user-psso.md) | `okt user psso alice@example.com` |
-| [Check Platform SSO and Okta Verify on this Mac](docs/mac-status.md) | `okt mac status` |
+| [Trace FastPass, Platform SSO and Desktop MFA problems](docs/logs-device-access.md) (experimental) | `okt logs device-access --user alice@example.com` |
+| [Check whether FastPass works for a user](docs/user-fastpass.md) (experimental) | `okt user fastpass alice@example.com` |
+| [Show Platform SSO and Desktop MFA enrollments](docs/user-psso.md) (experimental) | `okt user psso alice@example.com` |
+| [Check Platform SSO and Okta Verify on this Mac](docs/mac-status.md) (experimental) | `okt mac status` |
 | [Compare group memberships](docs/user-diff.md) | `okt user diff alice@example.com bob@example.com` |
 | [Inspect application assignments](docs/app-members.md) | `okt app members Slack` |
 | [Review one page of active users for stale logins and missing active factors](docs/audit.md) | `okt audit --days 90` |
 | [List admin role assignments](docs/admins.md) | `okt admins` |
+
+**Experimental** commands have not been verified against a live Okta org with
+FastPass, Platform SSO or Desktop MFA. Confirm their findings in the Okta Admin
+Console before acting on them. Their output may change in a minor release.
 
 Check the time window and truncation indicators before interpreting a report.
 Use `--after` to continue paginated listings. Run `okt <command> --help` for

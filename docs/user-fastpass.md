@@ -1,5 +1,9 @@
 # `okt user fastpass`
 
+> **Experimental since v1.1.0.** Tested only with synthetic data, not on a live Okta org.
+> Confirm findings in the Okta Admin Console before acting on them.
+> Output may change in a minor release.
+
 Read-only answer to "does FastPass work for this user, and if not, where does it
 stop?".
 

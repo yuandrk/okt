@@ -1,5 +1,10 @@
 # `okt mac status`
 
+> **Experimental since v1.1.0.** Run only on a Mac without Platform SSO. The parser for a
+> registered Mac follows a published sample from another identity provider, so
+> compare the result with `app-sso platform -s`.
+> Output may change in a minor release.
+
 Read-only answer to "is Platform SSO registered on this Mac, in which mode, and
 is Okta Verify there?".
 
