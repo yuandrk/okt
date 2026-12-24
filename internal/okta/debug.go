@@ -144,6 +144,7 @@ var routeTemplates = [][]string{
 	split("/api/v1/users/{id}/groups"),
 	split("/api/v1/users/{id}/factors"),
 	split("/api/v1/users/{id}/devices"),
+	split("/api/v1/devices/{id}/os-accounts"),
 	split("/api/v1/apps"),
 	split("/api/v1/apps/{id}"),
 	split("/api/v1/apps/{id}/users"),

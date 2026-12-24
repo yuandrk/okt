@@ -63,7 +63,7 @@ only if the session holds it.
 {"schema_version":"1","command":"doctor","ok":true,"result":{"ok":false,"auth_mode":"browser_session","checks":[
  {"name":"config","status":"ok","detail":"browser_session, org https://dev-123.okta.com"},
  {"name":"session","status":"ok","detail":"active","expires_at":"2030-01-02T03:04:05Z"},
- {"name":"scopes","status":"fail","detail":"missing okta.roles.read; blocks: admins; optional okta.policies.read not granted (--policies unavailable)","fix":"ask the Okta admin to grant okta.roles.read to the okt app, then run `okt login`"},
+ {"name":"scopes","status":"fail","detail":"missing okta.roles.read; blocks: admins; optional okta.policies.read not granted (--policies unavailable); optional okta.devices.read not granted (user psso unavailable)","fix":"ask the Okta admin to grant okta.roles.read to the okt app, then run `okt login`"},
  {"name":"access:users","status":"ok","detail":"read ok"},
  {"name":"access:roles","status":"skipped","detail":"scope not granted"}]}}
 ```

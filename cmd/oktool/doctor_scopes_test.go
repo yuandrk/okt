@@ -24,7 +24,7 @@ func TestDoctorScopesOptionalPolicies(t *testing.T) {
 	code, out, stdout = runDoctorJSON(t, e.d)
 	sc = out.check(t, "scopes")
 	if code != exitOK || sc.Status != checkOK || !strings.Contains(sc.Detail, "optional okta.policies.read granted") ||
-		strings.Contains(sc.Detail, "unavailable") || len(r.calls) != 5 || len(out.Checks) != 8 {
+		strings.Contains(sc.Detail, "--policies unavailable") || !strings.Contains(sc.Detail, "optional okta.devices.read not granted (user psso unavailable)") || len(r.calls) != 5 || len(out.Checks) != 8 {
 		t.Fatalf("%d %s calls=%v", code, stdout, r.calls)
 	}
 }

@@ -34,6 +34,12 @@ const (
 	ScopePolicies = "okta.policies.read"
 	// ScopeWithPolicies is the profile scope of an explicit opt-in: Scope plus ScopePolicies.
 	ScopeWithPolicies = Scope + " " + ScopePolicies
+	// ScopeDevices is the second opt-in scope (`--add-scope
+	// okta.devices.read`): only `okt user psso` needs it.
+	ScopeDevices = "okta.devices.read"
+	// ScopeWithDevices and ScopeWithAll are the remaining opt-in sets.
+	ScopeWithDevices = Scope + " " + ScopeDevices
+	ScopeWithAll     = ScopeWithPolicies + " " + ScopeDevices
 	// LegacyScope is what releases before the all-commands login requested.
 	// A profile or session with it never covers the new commands: it is
 	// recognised only so `okt login` can upgrade it in place.
@@ -48,6 +54,7 @@ const (
 
 	profileVersion       = 2
 	profileVersionPolicy = 3 // a profile that opted in to ScopePolicies; old releases reject it
+	profileVersionDevice = 4 // a profile that opted in to ScopeDevices, with or without ScopePolicies
 	legacyProfileVersion = 1
 	maxProfileSize       = 8 << 10
 )
@@ -59,9 +66,15 @@ var Scopes = []string{"okta.logs.read", "okta.users.read", "okta.groups.read", "
 // PolicyScopes is Scopes plus ScopePolicies: what an opted-in profile requests.
 var PolicyScopes = append(append([]string(nil), Scopes...), ScopePolicies)
 
+// AllScopes is every scope a sign-in can ever request, in canonical order.
+var AllScopes = append(append([]string(nil), PolicyScopes...), ScopeDevices)
+
+// OptionalScopes are the scopes only an explicit --add-scope requests.
+var OptionalScopes = []string{ScopePolicies, ScopeDevices}
+
 // scopeCodes maps each scope to one dot-free letter for the stored session.
 var scopeCodes = map[string]byte{
-	"okta.logs.read": 'l', "okta.users.read": 'u', "okta.groups.read": 'g', "okta.apps.read": 'a', "okta.roles.read": 'r', ScopePolicies: 'p',
+	"okta.logs.read": 'l', "okta.users.read": 'u', "okta.groups.read": 'g', "okta.apps.read": 'a', "okta.roles.read": 'r', ScopePolicies: 'p', ScopeDevices: 'd',
 }
 
 // Stable sentinel errors. Their messages are static: they never carry URLs,
@@ -158,22 +171,51 @@ func (p Profile) Validate() error {
 	if p.Name != "" && !ValidProfileName(p.Name) {
 		return fmt.Errorf("%w: bad profile name", ErrInvalidProfile)
 	}
-	if p.Scope != Scope && p.Scope != LegacyScope && p.Scope != ScopeWithPolicies {
+	if p.Scope != LegacyScope && !currentScopeSet(p.Scope) {
 		return fmt.Errorf("%w: unexpected scope set", ErrInvalidProfile)
 	}
 	return nil
 }
 
+// currentScopeSet reports the default scope set or one of the opt-in sets.
+func currentScopeSet(scope string) bool {
+	switch scope {
+	case Scope, ScopeWithPolicies, ScopeWithDevices, ScopeWithAll:
+		return true
+	}
+	return false
+}
+
+// OptedIn reports whether the profile explicitly opted in to an optional scope.
+func (p Profile) OptedIn(scope string) bool {
+	if !currentScopeSet(p.Scope) {
+		return false
+	}
+	for _, o := range OptionalScopes {
+		if o == scope {
+			return strings.Contains(" "+p.Scope+" ", " "+scope+" ")
+		}
+	}
+	return false
+}
+
 // WithPolicies reports whether the profile explicitly opted in to ScopePolicies.
-func (p Profile) WithPolicies() bool { return p.Scope == ScopeWithPolicies }
+func (p Profile) WithPolicies() bool { return p.OptedIn(ScopePolicies) }
+
+// ScopeSet is the current scope set of a profile that keeps its opt-ins and
+// adds one more ("" adds nothing).
+func (p Profile) ScopeSet(add string) string {
+	set := Scope
+	for _, o := range OptionalScopes {
+		if o == add || p.OptedIn(o) {
+			set += " " + o
+		}
+	}
+	return set
+}
 
 // RequestScopes is the scope list a sign-in for this profile requests.
-func (p Profile) RequestScopes() []string {
-	if p.WithPolicies() {
-		return append([]string(nil), PolicyScopes...)
-	}
-	return append([]string(nil), Scopes...)
-}
+func (p Profile) RequestScopes() []string { return strings.Fields(p.ScopeSet("")) }
 
 // Outdated reports a valid profile saved with the legacy scope set.
 func (p Profile) Outdated() bool { return p.Scope == LegacyScope }
@@ -289,9 +331,11 @@ func (s FileProfileStore) Load() (Profile, error) {
 		return Profile{}, fmt.Errorf("%w: unreadable profile file", ErrInvalidProfile)
 	}
 	// Each file version is tied to its scope set: v1 only ever held the
-	// legacy scope, v2 only the current one, v3 only the opted-in one.
+	// legacy scope, v2 only the default one, v3 only the policies opt-in, v4 only
+	// the sets with the devices opt-in.
 	if !(pf.Version == profileVersion && pf.Scope == Scope) && !(pf.Version == legacyProfileVersion && pf.Scope == LegacyScope) &&
-		!(pf.Version == profileVersionPolicy && pf.Scope == ScopeWithPolicies) {
+		!(pf.Version == profileVersionPolicy && pf.Scope == ScopeWithPolicies) &&
+		!(pf.Version == profileVersionDevice && (pf.Scope == ScopeWithDevices || pf.Scope == ScopeWithAll)) {
 		return Profile{}, fmt.Errorf("%w: unreadable profile file", ErrInvalidProfile)
 	}
 	if err := pf.Profile.Validate(); err != nil {
@@ -312,6 +356,8 @@ func (s FileProfileStore) Save(p Profile) error {
 		ver = legacyProfileVersion
 	case ScopeWithPolicies:
 		ver = profileVersionPolicy
+	case ScopeWithDevices, ScopeWithAll:
+		ver = profileVersionDevice
 	}
 	data, err := json.MarshalIndent(profileFile{Version: ver, Profile: p}, "", "  ")
 	if err != nil {

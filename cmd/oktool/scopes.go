@@ -23,6 +23,7 @@ import (
 //	GET /api/v1/users/{id}/groups           listUserGroups                   okta.users.read
 //	GET /api/v1/users/{userId}/factors      listFactors                      okta.users.read
 //	GET /api/v1/users/{userId}/devices      listUserDevices                  okta.users.read
+//	GET /api/v1/devices/{id}/os-accounts    listDeviceOSAccounts             okta.devices.read
 //	GET /api/v1/apps, /apps/{appId}         listApplications, getApplication okta.apps.read
 //	GET /api/v1/apps/{appId}/users[/{id}]   listApplicationUsers, getApplicationUser okta.apps.read
 //	GET /api/v1/apps/{appId}/groups         listApplicationGroupAssignments  okta.apps.read
@@ -43,6 +44,8 @@ const (
 	// scopePolicies is opt-in: never requested by default, only by
 	// `okt init/login --add-scope okta.policies.read`.
 	scopePolicies = auth.ScopePolicies
+	// scopeDevices is opt-in too: `--add-scope okta.devices.read`.
+	scopeDevices = auth.ScopeDevices
 )
 
 // conditionalScope is a scope a command needs only when one of its flags is set.
@@ -89,6 +92,7 @@ var commandScopes = map[string][]string{
 	"user search":        {scopeUsers},                         // one page of users matching the text
 	"user factors":       {scopeUsers},                         // user lookup, enrolled factors
 	"user devices":       {scopeUsers},                         // user lookup, enrolled devices
+	"user psso":          {scopeUsers, scopeDevices},           // user lookup, enrolled devices, OS accounts per computer
 	"group apps":         {scopeGroups},                        // group lookup, one page of assigned apps (okta.groups.read only)
 	"group empty":        {scopeGroups},                        // one page of groups with expanded stats (okta.groups.read only)
 	"group members":      {scopeGroups},                        // group lookup, members (also --snapshot)
@@ -123,6 +127,7 @@ var methodScopes = map[string][]string{
 	"ListActiveFactorEvidence":  {scopeUsers},
 	"ListFactorDetails":         {scopeUsers},
 	"ListUserDevices":           {scopeUsers},
+	"ListDeviceAccounts":        {scopeDevices},
 	"GetApp":                    {scopeApps},
 	"GetAppConfig":              {scopeApps},
 	"GetAppLinks":               {scopeApps},
@@ -170,6 +175,11 @@ const policiesLoginHint = "`okt access check --policies` needs the optional scop
 // policiesGrantHint is for a profile that already opted in: the scope was
 // requested but Okta did not grant it, so opting in again changes nothing.
 const policiesGrantHint = "This profile already opted in to okta.policies.read, but Okta did not grant it to the saved session. Ask the Okta admin to grant okta.policies.read to the okt app, then renew the session with a plain `okt login` (no --add-scope needed). CI can set OKTA_ORG_URL and OKTA_API_TOKEN instead."
+
+// devicesLoginHint and devicesGrantHint are the same two cases for okta.devices.read.
+const devicesLoginHint = "`okt user psso` needs the optional scope okta.devices.read. Opt in once: run `okt login` with the flag --add-scope okta.devices.read (an admin must also grant it to the okt app). CI can set OKTA_ORG_URL and OKTA_API_TOKEN instead."
+
+const devicesGrantHint = "This profile already opted in to okta.devices.read, but Okta did not grant it to the saved session. Ask the Okta admin to grant okta.devices.read to the okt app, then renew the session with a plain `okt login` (no --add-scope needed). CI can set OKTA_ORG_URL and OKTA_API_TOKEN instead."
 
 func (e insufficientScopeError) Error() string {
 	return fmt.Sprintf("`%s` needs scope %s, which the saved browser session was not granted", e.command, strings.Join(e.missing, ", "))
@@ -375,6 +385,13 @@ func (g scopeGuard) ListDeviceAccessEvents(ctx context.Context, q okta.DeviceAcc
 		return okta.DeviceAccessEvents{}, err
 	}
 	return g.Reader.ListDeviceAccessEvents(ctx, q)
+}
+
+func (g scopeGuard) ListDeviceAccounts(ctx context.Context, deviceID, userID string) (okta.DeviceAccounts, error) {
+	if err := g.ok("ListDeviceAccounts"); err != nil {
+		return okta.DeviceAccounts{}, err
+	}
+	return g.Reader.ListDeviceAccounts(ctx, deviceID, userID)
 }
 
 func (g scopeGuard) ListUserChanges(ctx context.Context, q okta.UserChangesQuery) (okta.UserChanges, error) {

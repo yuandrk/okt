@@ -99,6 +99,10 @@ type Reader interface {
 	// ListUserDevices returns the devices the user enrolled (see UserDevices),
 	// read once and bounded to MaxUserDevices.
 	ListUserDevices(ctx context.Context, userID string) (UserDevices, error)
+	// ListDeviceAccounts reads the OS accounts of one device once and returns
+	// those linked to userID with their Platform SSO and Desktop MFA
+	// enrollments. Early Access endpoint.
+	ListDeviceAccounts(ctx context.Context, deviceID, userID string) (DeviceAccounts, error)
 	// ListSessionStartFailures returns at most q.Limit System
 	// Log events of one exact actor in a fixed, bounded window, newest first:
 	// failed user.session.start (FAILURE) and policy.evaluate_sign_on (DENY)

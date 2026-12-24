@@ -57,7 +57,7 @@ func Login(ctx context.Context, p LoginParams) (Session, error) {
 	if err := p.Profile.Validate(); err != nil {
 		return Session{}, err
 	}
-	if p.Profile.Scope != Scope && p.Profile.Scope != ScopeWithPolicies { // a legacy profile must be upgraded first
+	if !currentScopeSet(p.Profile.Scope) { // a legacy profile must be upgraded first
 		return Session{}, ErrOutdatedProfile
 	}
 	if p.Browser == nil {

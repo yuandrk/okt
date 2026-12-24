@@ -50,6 +50,7 @@ Case names say what the argument is: a login or name ("label") versus a direct I
 | `apps` | 1 | `GET /apps` |
 | `user factors` | 2 | `GET /users/{login}`, `/users/{id}/factors` |
 | `user devices` | 2 | `GET /users/{login}`, `/users/{id}/devices` |
+| `user psso` (1 computer) | 3 | `GET /users/{login}`, `/users/{id}/devices`, `/devices/{id}/os-accounts` |
 | `user diff <a> <b>` | 4 | 2x `GET /users/{login}`, 2x `/users/{id}/groups` |
 | `user peers` | 3 | `GET /users/{login}`, `/users/{id}/groups`, `/groups/{id}/users` |
 | `group members` | 3 | 2x `GET /groups` (name lookup, then the separate `expand=stats` member-total read), `GET /groups/{id}/users` |

@@ -39,6 +39,7 @@ var commandArgs = map[string][]string{
 	"apps":               {"apps", "-o", "json"},
 	"user factors":       {"user", "factors", "alice@example.com", "-o", "json"},
 	"user devices":       {"user", "devices", "alice@example.com", "-o", "json"},
+	"user psso":          {"user", "psso", "alice@example.com", "-o", "json"},
 	"user diff":          {"user", "diff", "alice@example.com", "bob@example.com", "-o", "json"},
 	"user peers":         {"user", "peers", "alice@example.com", "-o", "json"},
 	"user access":        {"user", "access", "alice@example.com", "-o", "json"},
@@ -110,7 +111,7 @@ func TestEveryReadCommandUsesTheBearerSessionWithoutEnv(t *testing.T) {
 	}
 	for name, args := range commandArgs {
 		t.Run(name, func(t *testing.T) {
-			e := newSessionEnv(t, scopeFake(), auth.Scopes)
+			e := newSessionEnv(t, scopeFake(), auth.AllScopes)
 			code, stdout, _ := runCLI(t, e.d, args...)
 			env := decodeEnvelope(t, stdout)
 			if env.Error != nil && credentialCode(env.Error.Code) {
@@ -131,7 +132,7 @@ func TestMissingScopeFailsBeforeAnyReaderIsBuilt(t *testing.T) {
 		for _, missing := range need {
 			t.Run(name+"/"+missing, func(t *testing.T) {
 				var granted []string
-				for _, s := range auth.Scopes {
+				for _, s := range auth.AllScopes {
 					if s != missing {
 						granted = append(granted, s)
 					}
@@ -279,7 +280,7 @@ func TestLoginRecordsTheGrantedSubsetAndGatesOnIt(t *testing.T) {
 func TestDescribeHasPerCommandRequiredScopes(t *testing.T) {
 	d := buildDescribe(newRootCmd(&rootOptions{deps: depsWith(emptyEnv, nil)}))
 	want := map[string]string{
-		"why": "okta.apps.read,okta.users.read", "access check": "okta.apps.read,okta.users.read", "user get": "okta.users.read", "users": "okta.users.read", "users stale": "okta.users.read", "users no-mfa": "okta.users.read", "audit": "okta.users.read", "user diff": "okta.users.read", "user peers": "okta.groups.read,okta.users.read", "user access": "okta.apps.read,okta.users.read", "user search": "okta.users.read", "user factors": "okta.users.read", "user devices": "okta.users.read",
+		"why": "okta.apps.read,okta.users.read", "access check": "okta.apps.read,okta.users.read", "user get": "okta.users.read", "users": "okta.users.read", "users stale": "okta.users.read", "users no-mfa": "okta.users.read", "audit": "okta.users.read", "user diff": "okta.users.read", "user peers": "okta.groups.read,okta.users.read", "user access": "okta.apps.read,okta.users.read", "user search": "okta.users.read", "user factors": "okta.users.read", "user devices": "okta.users.read", "user psso": "okta.devices.read,okta.users.read",
 		"group apps": "okta.groups.read", "group members": "okta.groups.read", "group empty": "okta.groups.read", "group diff": "okta.groups.read", "group source": "okta.groups.read,okta.logs.read,okta.users.read", "app get": "okta.apps.read", "app link": "okta.apps.read", "app members": "okta.apps.read", "app orphaned": "okta.apps.read", "app unused": "okta.apps.read,okta.logs.read", "apps": "okta.apps.read", "open user": "okta.users.read", "open app": "okta.apps.read", "open group": "okta.groups.read", "admins": "okta.roles.read,okta.users.read",
 		"logs failures": "okta.logs.read", "logs spray": "okta.logs.read", "logs changes": "okta.logs.read,okta.users.read", "logs device-access": "okta.logs.read,okta.users.read", "user timeline": "okta.logs.read,okta.users.read", "user troubleshoot": "okta.logs.read,okta.users.read", "event": "okta.logs.read",
 	}
@@ -313,7 +314,7 @@ func TestDescribeHasPerCommandRequiredScopes(t *testing.T) {
 
 func TestScopeMapsAreConsistent(t *testing.T) {
 	known := map[string]bool{}
-	for _, s := range auth.Scopes {
+	for _, s := range auth.AllScopes {
 		known[s] = true
 	}
 	for name, need := range commandScopes {
