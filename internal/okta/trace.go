@@ -179,6 +179,9 @@ func (tt traceTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	if oerr != nil {
 		return nil, oerr
 	}
+	if req, oerr = osAccountsOverride(req); oerr != nil {
+		return nil, oerr
+	}
 	tr, _ := req.Context().Value(traceKey{}).(*callTrace)
 	dbg := DebugFrom(req.Context())
 	// The budget gate comes first: attempt N+1 must reach neither the network

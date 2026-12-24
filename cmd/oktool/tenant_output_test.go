@@ -141,6 +141,7 @@ var tenantArgs = map[string][]string{
 	"apps":               {"apps"},
 	"user factors":       {"user", "factors", changesUserID},
 	"user devices":       {"user", "devices", changesUserID},
+	"user psso":          {"user", "psso", changesUserID},
 	"user diff":          {"user", "diff", "alice@example.com", "bob@example.com"},
 	"user peers":         {"user", "peers", "alice@example.com"},
 	"user access":        {"user", "access", "alice@example.com"},
@@ -456,6 +457,10 @@ func TestTenantDirectRenderersSkippedFields(t *testing.T) {
 				Groups: []okta.Group{{ID: "00g" + h, Name: "g"}}, GroupsTotal: &total,
 				Factors: []okta.Factor{{ID: "f" + h, Type: "push", Provider: "OKTA", Status: "ACTIVE" + h}},
 			}, styler{})
+		},
+		"user psso": func(w *strings.Builder) error {
+			return printUserPSSOText(w, userPSSOResult{UserID: "00u" + h, Login: "a" + h, Devices: []pssoDevice{{ID: "g" + h, Platform: "p" + h, OSVersion: "v" + h,
+				Accounts: []okta.DeviceAccount{{Username: "u" + h, Enrollments: []okta.LinkedEnrollment{{Type: "t" + h, Status: "s" + h, AuthenticationMethod: "m" + h, LastAuthenticated: "l" + h}}}}}}})
 		},
 		"user factors": func(w *strings.Builder) error {
 			return printUserFactorsText(w, userFactorsResult{UserID: "00u" + h, Login: "a", Factors: []okta.FactorDetail{

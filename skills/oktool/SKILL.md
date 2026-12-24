@@ -31,6 +31,7 @@ Paths below start at `result`, not the envelope. `[]` denotes each array item. C
 | Enrolled factors and FastPass hint? | `okt user factors <user> -o json` | `factors[].status`, `factors[].fastpass`, `truncated` |
 | Why did FastPass, Platform SSO or Desktop MFA fail? | `okt logs device-access --user <user> --since 24h -o json` | `events[].area`, `events[].outcome`, `events[].reason`, `events[].factor`, `truncated` |
 | Which devices are managed? | `okt user devices <user> -o json` | `devices[].status`, `devices[].managed`, `truncated` |
+| On which computers is Platform SSO or Desktop MFA enrolled? | `okt user psso <user> -o json` (optional scope `okta.devices.read`) | `devices[].accounts[].enrollments[]`, `other_accounts`, `truncated` |
 | How do two users' groups differ? | `okt user diff <a> <b> -o json` | `only_a`, `only_b`, `common_count` |
 | Who shares the most groups? | `okt user peers <user> -o json` | `peers[].shared_count`, `source_incomplete`, `display_truncated` |
 | Who is locked out? | `okt users --status LOCKED_OUT -o json` | `users[].login`, `users[].status`, `truncated` |

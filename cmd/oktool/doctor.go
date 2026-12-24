@@ -356,6 +356,11 @@ func (o *rootOptions) runDoctorChecks(ctx context.Context) (doctorResult, error)
 	if !granted[scopePolicies] {
 		optional = "optional " + scopePolicies + " not granted (--policies unavailable)"
 	}
+	if granted[scopeDevices] {
+		optional += "; optional " + scopeDevices + " granted"
+	} else {
+		optional += "; optional " + scopeDevices + " not granted (user psso unavailable)"
+	}
 	if len(missing) == 0 {
 		add(okCheck("scopes", "all "+fmt.Sprint(len(probeAreas))+" baseline read scopes granted; "+optional))
 	} else {

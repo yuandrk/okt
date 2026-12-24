@@ -68,7 +68,7 @@ var (
 	reUserID  = regexp.MustCompile(`^/api/v1/users/(00u[A-Za-z0-9]+)`)
 	reGroupID = regexp.MustCompile(`^/api/v1/groups/(00g[A-Za-z0-9]+)`)
 	reAppID   = regexp.MustCompile(`^/api/v1/apps/(0oa[A-Za-z0-9]+)`)
-	reID      = regexp.MustCompile(`/(00[ugp][A-Za-z0-9]+|0oa[A-Za-z0-9]+)`)
+	reID      = regexp.MustCompile(`/(00[ugp][A-Za-z0-9]+|0oa[A-Za-z0-9]+|guo[A-Za-z0-9]+)`)
 )
 
 // template replaces opaque ids with placeholders so counts group per endpoint.
@@ -190,6 +190,8 @@ func (c *costServer) serve(w http.ResponseWriter, r *http.Request) {
 	case regexp.MustCompile(`^/api/v1/users/[^/]+/roles$`).MatchString(path):
 		writeJSON(w, 200, []any{map[string]any{"id": "ra1", "type": "SUPER_ADMIN", "label": "Super Administrator", "status": "ACTIVE", "assignmentType": "USER"}})
 	case regexp.MustCompile(`^/api/v1/users/[^/]+/devices$`).MatchString(path):
+		writeJSON(w, 200, []any{map[string]any{"created": "2025-01-01T00:00:00.000Z", "deviceUserId": "duo1", "device": map[string]any{"id": "guoSyn1", "status": "ACTIVE", "profile": map[string]any{"displayName": "Mac", "platform": "MACOS", "registered": true}}}})
+	case path == "/api/v1/devices/guoSyn1/os-accounts":
 		writeJSON(w, 200, []any{})
 	case regexp.MustCompile(`^/api/v1/users/[^/]+/appLinks$`).MatchString(path):
 		writeJSON(w, 200, []any{})
@@ -449,6 +451,8 @@ func costCases() []costCase {
 			want: reqs{uget: 1, "GET /api/v1/users/{id}/factors": 1}},
 		{name: "user devices (login)", cmd: "user devices", args: []string{"user", "devices", alice, "-o", "json"},
 			want: reqs{uget: 1, "GET /api/v1/users/{id}/devices": 1}},
+		{name: "user psso (login)", cmd: "user psso", args: []string{"user", "psso", alice, "-o", "json"},
+			want: reqs{uget: 1, "GET /api/v1/users/{id}/devices": 1, "GET /api/v1/devices/{id}/os-accounts": 1}},
 		{name: "user diff (logins)", cmd: "user diff", args: []string{"user", "diff", alice, "bob@example.com", "-o", "json"},
 			want: reqs{uget: 1, "GET /api/v1/users/bob@example.com": 1, ugrp: 2}},
 		{name: "user access (login, 1 GROUP row)", cmd: "user access", args: []string{"user", "access", alice, "-o", "json"},

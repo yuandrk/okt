@@ -20,7 +20,7 @@ import (
 	"github.com/yuandrk/okt/internal/okta"
 )
 
-var debugLineRE = regexp.MustCompile(`^\[DEBUG\] http (attempt=\d+ call=\d+ try=\d+ retry=(true|false) [A-Z]+ (/[A-Za-z0-9/{}]*|<unknown-route>) (status=\d{3}|failure=[a-z]+)|stop=(request|wait)-budget |summary attempts=\d+ calls=\d+ retries=\d+ 2xx=\d+ 3xx=\d+ 4xx=\d+ 5xx=\d+ rate_limited=\d+ transport_failures=\d+ budget_stops=\d+ wait_stops=\d+ elapsed_ms=\d+( exit=\d)?$)`)
+var debugLineRE = regexp.MustCompile(`^\[DEBUG\] http (attempt=\d+ call=\d+ try=\d+ retry=(true|false) [A-Z]+ (/[A-Za-z0-9/{}-]*|<unknown-route>) (status=\d{3}|failure=[a-z]+)|stop=(request|wait)-budget |summary attempts=\d+ calls=\d+ retries=\d+ 2xx=\d+ 3xx=\d+ 4xx=\d+ 5xx=\d+ rate_limited=\d+ transport_failures=\d+ budget_stops=\d+ wait_stops=\d+ elapsed_ms=\d+( exit=\d)?$)`)
 
 var clockRE = regexp.MustCompile(`\d{4}-\d\d-\d\dT[0-9:.]+Z|\b1\d{9}\b`)
 

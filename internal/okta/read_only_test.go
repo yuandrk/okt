@@ -102,6 +102,7 @@ func readerPaths(r *SDKReader) map[string]func(ctx context.Context) {
 		"ListFactorDetails":        func(c context.Context) { ignore(r.ListFactorDetails(c, "00u1")) },
 		"ListActiveFactorEvidence": func(c context.Context) { ignore(r.ListActiveFactorEvidence(c, "00u1")) },
 		"ListUserDevices":          func(c context.Context) { ignore(r.ListUserDevices(c, "00u1")) },
+		"ListDeviceAccounts":       func(c context.Context) { ignore(r.ListDeviceAccounts(c, "guo1", "00u1")) },
 		"ListSessionStartFailures": func(c context.Context) {
 			ignore(r.ListSessionStartFailures(c, SessionFailuresQuery{Actor: "00u1", Since: since, Until: until, Limit: 5}))
 		},

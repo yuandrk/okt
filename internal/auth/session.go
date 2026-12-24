@@ -38,7 +38,7 @@ type SecretStore interface {
 type Session struct {
 	AccessToken string
 	Expiry      time.Time
-	// Scopes are the scopes the token was granted (a subset of PolicyScopes, in
+	// Scopes are the scopes the token was granted (a subset of AllScopes, in
 	// that order). Commands check them before any API call.
 	Scopes []string
 }
@@ -61,7 +61,7 @@ func (Session) GoString() string { return "auth.Session{<redacted>}" }
 // hand to any backend without escaping.
 func encodeSession(s Session) string {
 	var codes []byte
-	for _, sc := range PolicyScopes { // canonical order, only known scopes
+	for _, sc := range AllScopes { // canonical order, only known scopes
 		if s.HasScope(sc) {
 			codes = append(codes, scopeCodes[sc])
 		}
@@ -82,7 +82,7 @@ func decodeSession(v string) (Session, bool) {
 		return Session{}, false
 	}
 	var scopes []string
-	for _, sc := range PolicyScopes {
+	for _, sc := range AllScopes {
 		if strings.IndexByte(parts[2], scopeCodes[sc]) >= 0 {
 			scopes = append(scopes, sc)
 		}
