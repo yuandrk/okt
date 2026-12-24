@@ -542,7 +542,7 @@ func TestDescribeJSON(t *testing.T) {
 			t.Errorf("%s not read_only", c.Command)
 		}
 	}
-	if got := strings.Join(cmds, ","); got != "access check,admins,app get,app link,app members,app orphaned,app unused,apps,audit,config,describe,doctor,event,group apps,group diff,group empty,group members,group source,init,login,logout,logs changes,logs device-access,logs failures,logs spray,open app,open group,open user,update,user access,user devices,user diff,user factors,user get,user peers,user psso,user search,user timeline,user troubleshoot,users,users no-mfa,users stale,whoami,why" {
+	if got := strings.Join(cmds, ","); got != "access check,admins,app get,app link,app members,app orphaned,app unused,apps,audit,config,describe,doctor,event,group apps,group diff,group empty,group members,group source,init,login,logout,logs changes,logs device-access,logs failures,logs spray,mac status,open app,open group,open user,update,user access,user devices,user diff,user factors,user fastpass,user get,user peers,user psso,user search,user timeline,user troubleshoot,users,users no-mfa,users stale,whoami,why" {
 		t.Errorf("commands = %s", got)
 	}
 	reasons := map[string]bool{}

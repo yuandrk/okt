@@ -516,6 +516,8 @@ func costCases() []costCase {
 			want: reqs{logs: 1}},
 		{name: "user timeline (user ID)", cmd: "user timeline", args: []string{"user", "timeline", aID, "-o", "json"},
 			want: reqs{uid: 1, logs: 2}},
+		{name: "user fastpass (user ID)", cmd: "user fastpass", args: []string{"user", "fastpass", aID, "-o", "json"},
+			want: reqs{uid: 1, "GET /api/v1/users/{id}/factors": 1, "GET /api/v1/users/{id}/devices": 1, logs: 1}},
 		{name: "user troubleshoot (user ID)", cmd: "user troubleshoot", args: []string{"user", "troubleshoot", aID, "-o", "json"},
 			want: reqs{uid: 1, "GET /api/v1/users/{id}/factors": 1, logs: 1}},
 		{name: "event", cmd: "event", args: []string{"event", ev, "-o", "json"},
@@ -525,12 +527,13 @@ func costCases() []costCase {
 
 // Commands in the describe inventory that never reach Okta, with the reason.
 var costLocalCommands = map[string]string{
-	"config":   "local: prints effective configuration, no reader",
-	"describe": "local: prints the command contract",
-	"init":     "local/auth: interactive browser sign-in; talks to the OAuth endpoints, not the Management API; not measurable offline",
-	"login":    "local/auth: interactive browser sign-in; not measurable offline",
-	"logout":   "local: deletes the saved session from the OS secure store",
-	"update":   "local: checks GitHub releases through the gh CLI (GitHub only, never Okta)",
+	"config":     "local: prints effective configuration, no reader",
+	"describe":   "local: prints the command contract",
+	"init":       "local/auth: interactive browser sign-in; talks to the OAuth endpoints, not the Management API; not measurable offline",
+	"login":      "local/auth: interactive browser sign-in; not measurable offline",
+	"logout":     "local: deletes the saved session from the OS secure store",
+	"mac status": "local: reads this Mac only, no reader",
+	"update":     "local: checks GitHub releases through the gh CLI (GitHub only, never Okta)",
 }
 
 type costResult struct {

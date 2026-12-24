@@ -20,13 +20,13 @@ func newUserCmd(opts *rootOptions) *cobra.Command {
 		Short: "Read Okta users",
 		Long: `Read Okta users. "okt user <id|login>" is a shortcut for "okt user get <id|login>"
 and accepts the same flags. A subcommand name always wins: for a login that is
-literally "get", "diff", "timeline", "troubleshoot", "factors", "devices", "peers", "access" or "search" use "okt user get <login>".`,
+literally "get", "diff", "timeline", "troubleshoot", "factors", "fastpass", "devices", "psso", "peers", "access" or "search" use "okt user get <login>".`,
 		Example:     "  okt user alice@example.com\n  okt user 00u1abcd2EFGH3ij4k5 -o json",
 		Args:        shortcutArgs("user"),
 		Annotations: readOnly,
 		RunE:        func(cmd *cobra.Command, args []string) error { return cmd.Help() },
 	}
-	cmd.AddCommand(get, newUserDiffCmd(opts), newUserTimelineCmd(opts), newUserTroubleshootCmd(opts), newUserFactorsCmd(opts), newUserDevicesCmd(opts), newUserPSSOCmd(opts), newUserPeersCmd(opts), newUserAccessCmd(opts), newUserSearchCmd(opts))
+	cmd.AddCommand(get, newUserDiffCmd(opts), newUserTimelineCmd(opts), newUserTroubleshootCmd(opts), newUserFactorsCmd(opts), newUserDevicesCmd(opts), newUserPSSOCmd(opts), newUserFastPassCmd(opts), newUserPeersCmd(opts), newUserAccessCmd(opts), newUserSearchCmd(opts))
 	return cmd
 }
 

@@ -108,7 +108,7 @@ func TestFastPassWordingHedged(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"not confirmed in Okta's reference", "absence does not prove FastPass is not enrolled"} {
+	for _, want := range []string{"reference lists as Okta FastPass", "absence does not prove FastPass is not enrolled"} {
 		if !strings.Contains(c.Long, want) {
 			t.Errorf("help lacks %q", want)
 		}
@@ -117,7 +117,7 @@ func TestFastPassWordingHedged(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"FastPass hint", "not confirmed in Okta's reference", "does not prove FastPass is not enrolled"} {
+	for _, want := range []string{"FastPass hint", "FastPass is the `signed_nonce` factor", "does not prove FastPass is not enrolled"} {
 		if !strings.Contains(string(md), want) {
 			t.Errorf("SKILL.md lacks %q", want)
 		}

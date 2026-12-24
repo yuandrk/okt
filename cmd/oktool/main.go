@@ -39,7 +39,7 @@ var version = "dev"
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	code := run(ctx, os.Args[1:], deps{getenv: os.Getenv, lookupEnv: os.LookupEnv, newReader: newSDKReader, authDeps: realAuthDeps(), stdoutTTY: realTTY(os.Stdout), stderrTTY: realTTY(os.Stderr), updateExec: realUpdateExec, environ: os.Environ}, os.Stdout, os.Stderr)
+	code := run(ctx, os.Args[1:], deps{getenv: os.Getenv, lookupEnv: os.LookupEnv, newReader: newSDKReader, authDeps: realAuthDeps(), stdoutTTY: realTTY(os.Stdout), stderrTTY: realTTY(os.Stderr), updateExec: realUpdateExec, environ: os.Environ, mac: realMacDeps(os.Getenv)}, os.Stdout, os.Stderr)
 	stop() // os.Exit skips defers, so clean up explicitly first
 	os.Exit(code)
 }
@@ -60,6 +60,7 @@ type deps struct {
 	// draw from; production injects os.Environ.
 	updateExec updateExec
 	environ    func() []string
+	mac        macDeps // the local Mac, for `mac status`
 	authDeps
 }
 

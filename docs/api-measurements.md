@@ -81,6 +81,7 @@ Case names say what the argument is: a login or name ("label") versus a direct I
 | `logs device-access --user` | 2 | `GET /users/{id}`, `/logs` |
 | `logs spray` | 1 | `GET /logs` |
 | `user timeline` | 3 | `GET /users/{id}`, 2x `/logs` |
+| `user fastpass` | 4 | One user lookup, `GET /users/{id}/factors`, `GET /users/{id}/devices`, `GET /logs` |
 | `user troubleshoot` | 3 | One user lookup, `GET /users/{id}/factors`, `GET /logs` |
 | `user access` (one group-assigned app) | 4 | One user lookup, `GET /apps` with the expanded assignment, `GET /users/{id}/groups`, `GET /apps/{id}/groups` |
 | `event <uuid>` | 1 | `GET /logs` |
@@ -110,6 +111,7 @@ The test cross-checks the `describe -o json` inventory: every command must eithe
 | --- | --- |
 | `config` | Local: prints the effective configuration, builds no reader. |
 | `describe` | Local: prints the command contract. |
+| `mac status` | Local: reads this Mac only, builds no reader. |
 | `update` | GitHub only: checks the latest release through `gh`; no Okta reader. |
 | `logout` | Local: deletes the saved session from the OS secure store. |
 | `init`, `login` | Auth: interactive browser sign-in against the OAuth endpoints, not the Management API; cannot run offline without a browser. |

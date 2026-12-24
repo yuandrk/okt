@@ -65,12 +65,13 @@ func assertClean(t *testing.T, what string, streams map[string]string) {
 // an Okta reader. interactiveCommands run in TestInteractiveCommands...
 var hygieneArgs = func() map[string][]string {
 	m := map[string][]string{
-		"whoami":   {"whoami", "-o", "json"},
-		"doctor":   {"doctor", "-o", "json"},
-		"config":   {"config", "-o", "json"},
-		"describe": {"describe", "-o", "json"},
-		"logout":   {"logout", "-o", "json"},
-		"update":   {"update", "-o", "json"},
+		"whoami":     {"whoami", "-o", "json"},
+		"doctor":     {"doctor", "-o", "json"},
+		"config":     {"config", "-o", "json"},
+		"describe":   {"describe", "-o", "json"},
+		"logout":     {"logout", "-o", "json"},
+		"update":     {"update", "-o", "json"},
+		"mac status": {"mac", "status", "-o", "json"},
 	}
 	for k, v := range commandArgs {
 		m[k] = v
@@ -245,8 +246,8 @@ type hygScenario struct {
 }
 
 func notToolError(cmd string, code int) bool {
-	if cmd == "update" {
-		return code == exitError // no gh executor injected in these scenarios
+	if cmd == "update" || cmd == "mac status" {
+		return code == exitError // no gh executor and no Mac injected in these scenarios
 	}
 	return code == exitOK || code == exitProblem
 }

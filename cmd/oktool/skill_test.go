@@ -39,7 +39,7 @@ func init() {
 
 var positionals = map[string]int{
 	"access check": 2,
-	"why":          2, "admins": 0, "app get": 1, "app link": 1, "app members": 1, "app orphaned": 0, "app unused": 1, "open user": 1, "open app": 1, "open group": 1, "group apps": 1, "group members": 1, "group empty": 0, "group diff": 2, "group source": 2, "user diff": 2, "user peers": 1, "user access": 1, "user search": 1, "user factors": 1, "user devices": 1, "user psso": 1, "user get": 1, "users": 0, "users stale": 0, "users no-mfa": 0, "audit": 0, "user timeline": 1, "user troubleshoot": 1, "logs failures": 0, "logs changes": 0, "logs device-access": 0, "logs spray": 0, "event": 1, "update": 0,
+	"why":          2, "admins": 0, "app get": 1, "app link": 1, "app members": 1, "app orphaned": 0, "app unused": 1, "open user": 1, "open app": 1, "open group": 1, "group apps": 1, "group members": 1, "group empty": 0, "group diff": 2, "group source": 2, "user diff": 2, "user peers": 1, "user access": 1, "user search": 1, "user factors": 1, "user devices": 1, "user psso": 1, "user fastpass": 1, "user get": 1, "users": 0, "users stale": 0, "users no-mfa": 0, "audit": 0, "user timeline": 1, "user troubleshoot": 1, "logs failures": 0, "logs changes": 0, "logs device-access": 0, "logs spray": 0, "event": 1, "mac status": 0, "update": 0,
 }
 
 type cmdInfo struct {

@@ -27,7 +27,8 @@ profile: prod  # a valid profile name (a-z, 0-9, _ or -)
 
 - `output` applies to every command except `init` and `login` (they stay text).
 - `since` becomes the default `--since` of `logs failures`, `logs changes`,
-  `logs device-access`, `user timeline` and `user troubleshoot` (built-in: `24h`). Their maximum (7d) still applies; a larger
+  `logs device-access`, `user timeline` and `user troubleshoot` (built-in: `24h`), and
+  `user fastpass` (built-in: `7d`). Their maximum (7d) still applies; a larger
   value in the file is an error.
 - `profile` selects the default saved sign-in for read commands, `config` and `doctor`. `init`, `login` and `logout` ignore it (they write or delete local state): they act on the default profile unless `--profile`/`OKTOOL_PROFILE` is given. If that profile has no saved sign-in, the error says so (`profile prod (from config.yaml) has no saved sign-in; run `okt init --profile prod``, `MISSING_CONFIG`).
 
