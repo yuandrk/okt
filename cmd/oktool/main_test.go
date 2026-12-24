@@ -101,6 +101,9 @@ type fakeReader struct {
 	factorDetErr error
 	devices      map[string]okta.UserDevices
 	devicesErr   error
+	devAccounts  map[string]okta.DeviceAccounts // by device ID
+	devAccErr    error
+	devAccCalls  []string
 	adminMax     []int
 	// group source (see group_source_test.go)
 	srcEvents  okta.GroupMembershipEvents
@@ -330,6 +333,14 @@ func (f *fakeReader) ListUserDevices(_ context.Context, id string) (okta.UserDev
 	return f.devices[id], f.devicesErr
 }
 
+func (f *fakeReader) ListDeviceAccounts(_ context.Context, deviceID, _ string) (okta.DeviceAccounts, error) {
+	f.devAccCalls = append(f.devAccCalls, deviceID)
+	if f.err != nil {
+		return okta.DeviceAccounts{}, f.err
+	}
+	return f.devAccounts[deviceID], f.devAccErr
+}
+
 func (f *fakeReader) ListFactors(_ context.Context, id string) ([]okta.Factor, error) {
 	return f.factors[id], f.err
 }
@@ -531,7 +542,7 @@ func TestDescribeJSON(t *testing.T) {
 			t.Errorf("%s not read_only", c.Command)
 		}
 	}
-	if got := strings.Join(cmds, ","); got != "access check,admins,app get,app link,app members,app orphaned,app unused,apps,audit,config,describe,doctor,event,group apps,group diff,group empty,group members,group source,init,login,logout,logs changes,logs device-access,logs failures,logs spray,open app,open group,open user,update,user access,user devices,user diff,user factors,user get,user peers,user search,user timeline,user troubleshoot,users,users no-mfa,users stale,whoami,why" {
+	if got := strings.Join(cmds, ","); got != "access check,admins,app get,app link,app members,app orphaned,app unused,apps,audit,config,describe,doctor,event,group apps,group diff,group empty,group members,group source,init,login,logout,logs changes,logs device-access,logs failures,logs spray,open app,open group,open user,update,user access,user devices,user diff,user factors,user get,user peers,user psso,user search,user timeline,user troubleshoot,users,users no-mfa,users stale,whoami,why" {
 		t.Errorf("commands = %s", got)
 	}
 	reasons := map[string]bool{}

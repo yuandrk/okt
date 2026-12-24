@@ -84,7 +84,7 @@ func debugOutput(v string) string {
 }
 
 // knownScopes is the only OAuth scope vocabulary that may appear in a debug line.
-var knownScopes = []string{scopeApps, scopeGroups, scopeLogs, scopePolicies, scopeRoles, scopeUsers}
+var knownScopes = []string{scopeApps, scopeDevices, scopeGroups, scopeLogs, scopePolicies, scopeRoles, scopeUsers}
 
 func knownOnly(scopes []string) []string {
 	var out []string
@@ -452,6 +452,10 @@ func (d debugReader) ListSessionStartFailures(ctx context.Context, q okta.Sessio
 func (d debugReader) ListDeviceAccessEvents(ctx context.Context, q okta.DeviceAccessQuery) (okta.DeviceAccessEvents, error) {
 	return track(d, ctx, "list_device_access_events", func() (okta.DeviceAccessEvents, error) { return d.Reader.ListDeviceAccessEvents(ctx, q) },
 		func(v okta.DeviceAccessEvents) stageInfo { return truncOf(len(v.Events), v.Truncated) })
+}
+func (d debugReader) ListDeviceAccounts(ctx context.Context, deviceID, userID string) (okta.DeviceAccounts, error) {
+	return track(d, ctx, "list_device_accounts", func() (okta.DeviceAccounts, error) { return d.Reader.ListDeviceAccounts(ctx, deviceID, userID) },
+		func(v okta.DeviceAccounts) stageInfo { return truncOf(len(v.Accounts), v.Truncated) })
 }
 func (d debugReader) ListUserChanges(ctx context.Context, q okta.UserChangesQuery) (okta.UserChanges, error) {
 	return track(d, ctx, "list_user_changes", func() (okta.UserChanges, error) { return d.Reader.ListUserChanges(ctx, q) },

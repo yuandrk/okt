@@ -49,24 +49,33 @@ okt logout        # forget the local session; the profile stays
 
 `init --org https://your-org.okta.com --client-id <id>` skips the prompts.
 
-### Optional scope for `access check --policies`
+### Optional scopes
 
-`okta.policies.read` is never requested by default. Only [policy simulation](why.md#policy-simulation---policies-opt-in)
-with `okt access check --policies` needs it. To opt in, the admin grants it to
-the app as a sixth read-only scope, then a human runs once:
+Two read-only scopes are never requested by default:
+
+| Scope | Needed only by |
+| --- | --- |
+| `okta.policies.read` | [`okt access check --policies`](why.md#policy-simulation---policies-opt-in) |
+| `okta.devices.read` | [`okt user psso`](user-psso.md) |
+
+To opt in, the admin grants the scope to the app, then a human runs once:
 
 ```sh
-okt login --add-scope okta.policies.read   # or: okt init ... --add-scope okta.policies.read
+okt login --add-scope okta.policies.read
+okt login --add-scope okta.devices.read
 ```
 
-Only that value is accepted. The saved profile then uses a separate scope set (profile
-`version` 3, a separate secure-store entry), so the default profile file, its
-secure-store key and its sessions stay byte for byte as they were; later plain
-`okt login` keeps the opt-in, and `okt init` without the flag saves the default
+Only these values are accepted, one per run; `okt init` takes the flag too.
+Each opt-in uses a separate scope set (profile `version` 3 for policies only, 4
+with devices) and a separate secure-store entry, so the default profile file, its
+secure-store key and its sessions stay byte for byte as they were. An `okt`
+release that does not know a scope set rejects that profile. Later plain
+`okt login` keeps every opt-in, and `okt init` without the flag saves the default
 scope set again. If Okta grants only part of the request the granted subset is
-recorded (the sign-in prints a note when the policies scope is missing); a scope
-nobody requested fails the sign-in. Without the opt-in, `access check --policies` fails
-with `INSUFFICIENT_SCOPE` before any Okta call, and every other command is unaffected.
+recorded (the sign-in prints a note naming the missing scope); a scope nobody
+requested fails the sign-in. Without the opt-in, the command that needs the scope
+fails with `INSUFFICIENT_SCOPE` before any Okta call, and every other command is
+unaffected.
 
 ### Scopes, `INSUFFICIENT_SCOPE` and upgrading
 

@@ -153,6 +153,11 @@ func (o *rootOptions) commandReader(cmd *cobra.Command) (okta.Reader, error) {
 			if p.WithPolicies() {
 				err = hintedError{err, policiesGrantHint}
 			}
+		} else if containsString(missing, scopeDevices) {
+			err = hintedError{err, devicesLoginHint}
+			if p.OptedIn(scopeDevices) {
+				err = hintedError{err, devicesGrantHint}
+			}
 		}
 		return nil, err
 	}
@@ -245,17 +250,14 @@ var localInteractive = map[string]string{
 }
 
 // addScopeUsage documents --add-scope on init and login.
-const addScopeUsage = "first-time opt-in to one extra read-only scope, only okta.policies.read (needed solely by `okt access check --policies`); never requested without it. Later `okt login` keeps it without the flag; `okt init` without the flag resets to the default scopes"
+const addScopeUsage = "first-time opt-in to one extra read-only scope: okta.policies.read (needed solely by `okt access check --policies`) or okta.devices.read (needed solely by `okt user psso`); never requested without it. Later `okt login` keeps it without the flag; `okt init` without the flag resets to the default scopes"
 
-// parseAddScope accepts only the one opt-in scope. Anything else is a usage error.
-func parseAddScope(v string) (bool, error) {
-	switch v {
-	case "":
-		return false, nil
-	case auth.ScopePolicies:
-		return true, nil
+// parseAddScope accepts "" or one opt-in scope. Anything else is a usage error.
+func parseAddScope(v string) (string, error) {
+	if v == "" || containsString(auth.OptionalScopes, v) {
+		return v, nil
 	}
-	return false, usageError{errors.New("unsupported --add-scope value: only " + auth.ScopePolicies + " can be added")}
+	return "", usageError{errors.New("unsupported --add-scope value: only " + strings.Join(auth.OptionalScopes, " or ") + " can be added, one at a time")}
 }
 
 func newInitCmd(opts *rootOptions) *cobra.Command {
@@ -273,8 +275,9 @@ config directory. The short-lived access token (read-only scopes okta.logs.read,
 okta.users.read, okta.groups.read, okta.apps.read, okta.roles.read; no refresh token) goes to the OS secure store only (macOS Keychain or Linux Secret
 Service); there is no plaintext fallback.
 
---add-scope okta.policies.read opts in to one extra read-only scope, used only
-by "okt access check --policies" (policy simulation); without it the scope set and the
+--add-scope opts in to one extra read-only scope: okta.policies.read, used only
+by "okt access check --policies" (policy simulation), or okta.devices.read, used
+only by "okt user psso". Add the second one later with "okt login"; without it the scope set and the
 saved profile are exactly as before. Re-running init without the flag saves
 the default scope set again.
 
@@ -283,7 +286,7 @@ Requires a terminal and text output. It never runs from CI, pipes or
 		Args:        noLogsArgs,
 		Annotations: localInteractive,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			optIn, err := parseAddScope(addScope)
+			extra, err := parseAddScope(addScope)
 			if err != nil {
 				return err
 			}
@@ -306,9 +309,7 @@ Requires a terminal and text output. It never runs from CI, pipes or
 				return err
 			}
 			p.Name = opts.storeName()
-			if optIn {
-				p.Scope = auth.ScopeWithPolicies
-			}
+			p.Scope = p.ScopeSet(extra)
 			var prev *auth.Profile
 			switch old, err := opts.loadProfile(); {
 			case err == nil:
@@ -340,14 +341,15 @@ func newLoginCmd(opts *rootOptions) *cobra.Command {
 upgrades a profile saved by an older release (logs-only scope) to the current
 scope set, without re-running init.
 
---add-scope okta.policies.read opts this profile in to one extra read-only
-scope, used only by "okt access check --policies"; the profile then keeps it on later
-logins. Without the flag a profile never gains it. Requires a terminal and
+--add-scope opts this profile in to one extra read-only scope:
+okta.policies.read, used only by "okt access check --policies", or
+okta.devices.read, used only by "okt user psso". The profile keeps it on later
+logins, next to one it already has. Without the flag a profile never gains it. Requires a terminal and
 text output; never runs from CI, pipes or --output json.`,
 		Args:        noLogsArgs,
 		Annotations: localInteractive,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			optIn, err := parseAddScope(addScope)
+			extra, err := parseAddScope(addScope)
 			if err != nil {
 				return err
 			}
@@ -366,13 +368,10 @@ text output; never runs from CI, pipes or --output json.`,
 			}
 			// A legacy-scope profile is upgraded in place: same org and client,
 			// new scope set, no re-init. The old session entry is removed.
-			// The policies scope is only ever added by the explicit flag, and
+			// An optional scope is only ever added by the explicit flag, and
 			// kept once a profile has it.
 			prev := p
-			p.Scope = auth.Scope
-			if optIn || prev.WithPolicies() {
-				p.Scope = auth.ScopeWithPolicies
-			}
+			p.Scope = prev.ScopeSet(extra)
 			return opts.signIn(cmd, p, &prev, prev.Outdated() || p.Scope != prev.Scope)
 		},
 	}
@@ -514,6 +513,9 @@ func (o *rootOptions) signIn(cmd *cobra.Command, p auth.Profile, prev *auth.Prof
 	}
 	if p.WithPolicies() && !sess.HasScope(auth.ScopePolicies) {
 		fmt.Fprintln(errw, "Note: okta.policies.read was not granted (ask the Okta admin to grant it to the okt app); `okt access check --policies` will not work until it is.")
+	}
+	if p.OptedIn(auth.ScopeDevices) && !sess.HasScope(auth.ScopeDevices) {
+		fmt.Fprintln(errw, "Note: okta.devices.read was not granted (ask the Okta admin to grant it to the okt app); `okt user psso` will not work until it is.")
 	}
 	_, err = fmt.Fprintf(cmd.OutOrStdout(), "Signed in to %s. Session valid until %s (read-only scopes: %s).\n",
 		p.OrgURL, sess.Expiry.Local().Format(time.RFC3339), strings.Join(sess.Scopes, ", "))

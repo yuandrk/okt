@@ -60,6 +60,7 @@ except the policy simulation and the OAuth token exchange.
 | `ListAppGroups` | GET | `/api/v1/apps/{appId}/groups?limit=200&after=` |
 | `ListAppUsers` | GET | `/api/v1/apps/{appId}/users?expand=user&limit<=200&after=` |
 | `ListAppGroupAssignments` | GET | `/api/v1/apps/{appId}/groups?expand=group&limit<=200&after=` |
+| `ListDeviceAccounts` | GET | `/api/v1/devices/{id}/os-accounts?expand=users,account_linked_enrollments` (one request per computer; sent through the SDK's `ListDeviceUsers`, whose route the transport replaces, because SDK v9.0.0 has no method for it) |
 | `GetGroup` | GET | `/api/v1/groups/{id}` |
 | `ListGroupsByName` | GET | `/api/v1/groups?q=&limit=200` (one page) |
 | `GetGroupMemberTotal` | GET | `/api/v1/groups?filter=id eq "G"&expand=stats&limit=2` |
@@ -92,6 +93,7 @@ small fixtures are in [api-measurements.md](api-measurements.md).
 | `user get` | 3: `GetUser`, one groups page (`--limit` 1..200, default 20), `ListFactors`. | One groups page, `next_cursor` to resume; `groups_total` only on a complete, non-resumed read. | A failure on any step aborts without partial output. Truncation is explicit (`groups_truncated`). `ListFactors` has no output cap here. |
 | `user factors` | 2: `GetUser`, `ListFactors`. | Output capped at 200 (`maxFactorDetails`) with `truncated`. | **An empty list is not proof the user has no MFA**: it is only what the caller's read returned for supported factor types (unverified). Do not use it as an MFA-gap verdict. |
 | `user devices` | 2: `GetUser`, `/devices`. | One request; capped at 200 (`MaxUserDevices`); a `next` link sets `truncated`. | 400 or 404 from `/devices` is re-labelled `OKTA_API_ERROR` with an "unavailable for this org or edition, or the user was removed" note, so the two causes cannot be told apart. |
+| `user psso` | 2 + one per macOS or Windows device, at most 12. | At most 10 computers (`maxPSSODevices`); more set `truncated`. | Early Access endpoint: 400 or 404 is `OKTA_API_ERROR`. Needs the optional scope `okta.devices.read`. |
 | `user diff` | `2 + P(Ga) + P(Gb)` (`Ga`, `Gb` = the two users' group counts). | Full pagination, fails closed. | Compares visible group sets by ID. |
 | `user peers` | at most 22: `GetUser`, one groups page (at most 20 groups), one members page (200) per scanned group (at most 20; the group named exactly `Everyone` is skipped). | Fixed bounds. | `source_incomplete` when any cursor is advertised; counts are then lower bounds. Exit 0 either way. A fan-out command like `admins`, with a smaller ceiling. |
 | `user timeline` | `1 + L + F`, with `L` and `F` each 1..10 log requests (section 4). | `--limit` and `--since` (7 d max) bound each source. | One failed source aborts, no partial merge. |

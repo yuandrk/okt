@@ -26,7 +26,7 @@ literally "get", "diff", "timeline", "troubleshoot", "factors", "devices", "peer
 		Annotations: readOnly,
 		RunE:        func(cmd *cobra.Command, args []string) error { return cmd.Help() },
 	}
-	cmd.AddCommand(get, newUserDiffCmd(opts), newUserTimelineCmd(opts), newUserTroubleshootCmd(opts), newUserFactorsCmd(opts), newUserDevicesCmd(opts), newUserPeersCmd(opts), newUserAccessCmd(opts), newUserSearchCmd(opts))
+	cmd.AddCommand(get, newUserDiffCmd(opts), newUserTimelineCmd(opts), newUserTroubleshootCmd(opts), newUserFactorsCmd(opts), newUserDevicesCmd(opts), newUserPSSOCmd(opts), newUserPeersCmd(opts), newUserAccessCmd(opts), newUserSearchCmd(opts))
 	return cmd
 }
 

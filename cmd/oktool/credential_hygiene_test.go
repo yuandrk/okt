@@ -348,7 +348,7 @@ func sessionScenarios() []hygScenario {
 		{
 			name: "session success",
 			build: func(t *testing.T, cmd string) (deps, func(*testing.T, int)) {
-				e := newSessionEnv(t, hygReader(), auth.Scopes)
+				e := newSessionEnv(t, hygReader(), auth.AllScopes)
 				return e.d, func(t *testing.T, _ int) {
 					if commandScopes[cmd] != nil && (len(e.tokens) != 1 || e.tokens[0] != synthAccess) {
 						t.Errorf("session reader was not built with the saved token: %v", e.tokens)
@@ -361,7 +361,7 @@ func sessionScenarios() []hygScenario {
 			name: "session http error reflects credential",
 			build: func(t *testing.T, cmd string) (deps, func(*testing.T, int)) {
 				echo := newEchoOkta(t)
-				e := newSessionEnv(t, hygReader(), auth.Scopes)
+				e := newSessionEnv(t, hygReader(), auth.AllScopes)
 				e.d.newSessionReader = func(_ auth.Profile, token string) (okta.Reader, error) {
 					return okta.NewBearerSDKReader(echo.srv.URL, token, okta.Options{HTTPClient: echo.client, NoRetries: true})
 				}
@@ -377,7 +377,7 @@ func sessionScenarios() []hygScenario {
 			name: "session transport error carries credential",
 			build: func(t *testing.T, cmd string) (deps, func(*testing.T, int)) {
 				rt := &leakyRT{}
-				e := newSessionEnv(t, hygReader(), auth.Scopes)
+				e := newSessionEnv(t, hygReader(), auth.AllScopes)
 				e.d.newSessionReader = func(p auth.Profile, token string) (okta.Reader, error) {
 					return okta.NewBearerSDKReader(p.OrgURL, token, okta.Options{HTTPClient: &http.Client{Transport: rt}, NoRetries: true})
 				}
@@ -392,7 +392,7 @@ func sessionScenarios() []hygScenario {
 		{
 			name: "session store error carries credential",
 			build: func(t *testing.T, cmd string) (deps, func(*testing.T, int)) {
-				e := newSessionEnv(t, hygReader(), auth.Scopes)
+				e := newSessionEnv(t, hygReader(), auth.AllScopes)
 				e.secrets.getErr = fmt.Errorf("keychain backend failed for %s %s", synthAccess, hygRefresh)
 				return e.d, func(t *testing.T, _ int) {
 					if commandScopes[cmd] != nil && len(e.tokens) != 0 {
@@ -410,7 +410,7 @@ func sessionScenarios() []hygScenario {
 		{
 			name: "session expired",
 			build: func(t *testing.T, cmd string) (deps, func(*testing.T, int)) {
-				e := newSessionEnv(t, hygReader(), auth.Scopes)
+				e := newSessionEnv(t, hygReader(), auth.AllScopes)
 				later := time.Date(2031, 1, 1, 0, 0, 0, 0, time.UTC)
 				e.d.authDeps.now = func() time.Time { return later }
 				return e.d, func(t *testing.T, _ int) {
