@@ -109,6 +109,11 @@ type Reader interface {
 	// changes (SUCCESS outcomes only) that targeted one exact user ID in a
 	// fixed, bounded window, newest first. No partial results on error.
 	ListUserChanges(ctx context.Context, q UserChangesQuery) (UserChanges, error)
+	// ListDeviceAccessEvents returns at most q.Limit FastPass/MFA, Platform
+	// SSO, Desktop MFA and device session events of one exact user ID (actor
+	// or target) in a fixed, bounded window, newest first. No partial results
+	// on error.
+	ListDeviceAccessEvents(ctx context.Context, q DeviceAccessQuery) (DeviceAccessEvents, error)
 	// ListGroupMembershipEvents returns the newest successful
 	// group.user_membership.add/remove event whose typed targets are exactly
 	// q.UserID (User) and q.GroupID (UserGroup) in a bounded window of at most

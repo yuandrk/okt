@@ -111,9 +111,10 @@ func buildTenantWorld(tainted bool) *fakeReader {
 	r.logs = okta.SessionFailures{Events: []okta.SessionFailureEvent{
 		{Published: "2026-05-02T10:00:00Z", EventType: "user.session.start", Outcome: "FAILURE", Reason: "INVALID_CREDENTIALS"},
 	}}
+	r.deviceEvents = deviceAccessWorld().deviceEvents
 	if tainted {
 		// Explicit tenant-data fields only; call counters, errors and queries stay clean.
-		for _, p := range []any{&r.users, &r.groups, &r.factors, &r.apps, &r.appGrps, &r.logs, &r.changes,
+		for _, p := range []any{&r.users, &r.groups, &r.factors, &r.apps, &r.appGrps, &r.logs, &r.changes, &r.deviceEvents,
 			&r.spray, &r.event, &r.grpList, &r.grpMembers, &r.usersPages, &r.searchPages, &r.appsPages, &r.groupApps, &r.groupStats, &r.userApps, &r.appCfg,
 			&r.appLinks, &r.appUsers, &r.appGroupAs, &r.adminList, &r.factorDet, &r.devices,
 			&r.srcEvents, &r.srcRules} {
@@ -130,38 +131,39 @@ func buildTenantWorld(tainted bool) *fakeReader {
 // and groups are addressed by ID because tainting their names breaks name
 // matching on purpose.
 var tenantArgs = map[string][]string{
-	"why":               {"why", "alice@example.com", slackID},
-	"access check":      {"access", "check", "alice@example.com", slackID},
-	"user get":          {"user", "get", "alice@example.com"},
-	"users":             {"users", "--status", "LOCKED_OUT"},
-	"users stale":       {"users", "stale"},
-	"users no-mfa":      {"users", "no-mfa"},
-	"audit":             {"audit"},
-	"apps":              {"apps"},
-	"user factors":      {"user", "factors", changesUserID},
-	"user devices":      {"user", "devices", changesUserID},
-	"user diff":         {"user", "diff", "alice@example.com", "bob@example.com"},
-	"user peers":        {"user", "peers", "alice@example.com"},
-	"user access":       {"user", "access", "alice@example.com"},
-	"user search":       {"user", "search", "alice"},
-	"group apps":        {"group", "apps", adminsID},
-	"group empty":       {"group", "empty"},
-	"group members":     {"group", "members", adminsID},
-	"group diff":        {"group", "diff", adminsID, adminsXID},
-	"group source":      {"group", "source", changesUserID, adminsID},
-	"app get":           {"app", "get", slackID},
-	"app link":          {"app", "link", slackID},
-	"app members":       {"app", "members", slackID},
-	"app orphaned":      {"app", "orphaned"},
-	"app unused":        {"app", "unused", slackID},
-	"admins":            {"admins"},
-	"logs failures":     {"logs", "failures", "--user", "alice@example.com", "--details"},
-	"logs changes":      {"logs", "changes", "--user", changesUserID},
-	"logs spray":        {"logs", "spray"},
-	"user timeline":     {"user", "timeline", changesUserID},
-	"user troubleshoot": {"user", "troubleshoot", changesUserID},
-	"whoami":            {"whoami"},
-	"event":             {"event", "5b8a1c2e-0d3f-4a6b-9c7d-1e2f3a4b5c6d"},
+	"why":                {"why", "alice@example.com", slackID},
+	"access check":       {"access", "check", "alice@example.com", slackID},
+	"user get":           {"user", "get", "alice@example.com"},
+	"users":              {"users", "--status", "LOCKED_OUT"},
+	"users stale":        {"users", "stale"},
+	"users no-mfa":       {"users", "no-mfa"},
+	"audit":              {"audit"},
+	"apps":               {"apps"},
+	"user factors":       {"user", "factors", changesUserID},
+	"user devices":       {"user", "devices", changesUserID},
+	"user diff":          {"user", "diff", "alice@example.com", "bob@example.com"},
+	"user peers":         {"user", "peers", "alice@example.com"},
+	"user access":        {"user", "access", "alice@example.com"},
+	"user search":        {"user", "search", "alice"},
+	"group apps":         {"group", "apps", adminsID},
+	"group empty":        {"group", "empty"},
+	"group members":      {"group", "members", adminsID},
+	"group diff":         {"group", "diff", adminsID, adminsXID},
+	"group source":       {"group", "source", changesUserID, adminsID},
+	"app get":            {"app", "get", slackID},
+	"app link":           {"app", "link", slackID},
+	"app members":        {"app", "members", slackID},
+	"app orphaned":       {"app", "orphaned"},
+	"app unused":         {"app", "unused", slackID},
+	"admins":             {"admins"},
+	"logs failures":      {"logs", "failures", "--user", "alice@example.com", "--details"},
+	"logs changes":       {"logs", "changes", "--user", changesUserID},
+	"logs device-access": {"logs", "device-access", "--user", changesUserID},
+	"logs spray":         {"logs", "spray"},
+	"user timeline":      {"user", "timeline", changesUserID},
+	"user troubleshoot":  {"user", "troubleshoot", changesUserID},
+	"whoami":             {"whoami"},
+	"event":              {"event", "5b8a1c2e-0d3f-4a6b-9c7d-1e2f3a4b5c6d"},
 }
 
 // noTenantText accounts for every command in describe that is not in
@@ -481,6 +483,11 @@ func TestTenantDirectRenderersSkippedFields(t *testing.T) {
 		"logs changes": func(w *strings.Builder) error {
 			return printLogsChangesText(w, logsChangesResult{UserID: "00u" + h, Since: "s" + h, Until: "u" + h, Events: []okta.UserChange{
 				{Published: "p" + h, EventType: "e" + h, Change: "c" + h, Actor: okta.ChangeActor{ID: "00u" + h}, Object: &okta.ChangeObject{Type: "t" + h, ID: "00g" + h}},
+			}})
+		},
+		"logs device-access": func(w *strings.Builder) error {
+			return printLogsDeviceAccessText(w, logsDeviceAccessResult{UserID: "00u" + h, Outcome: "all" + h, Since: "s" + h, Until: "u" + h, Events: []okta.DeviceAccessEvent{
+				{EventID: "i" + h, Published: "p" + h, Area: "a" + h, Action: "x" + h, Outcome: "o" + h, Reason: "r" + h, Factor: "f" + h, App: &okta.AppDetails{Name: "n" + h}, Device: &okta.DeviceRef{ID: "d" + h}},
 			}})
 		},
 		"event": func(w *strings.Builder) error {

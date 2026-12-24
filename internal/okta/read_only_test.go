@@ -108,6 +108,9 @@ func readerPaths(r *SDKReader) map[string]func(ctx context.Context) {
 		"ListUserChanges": func(c context.Context) {
 			ignore(r.ListUserChanges(c, UserChangesQuery{UserID: "00u1abcdefghijklmnop", Since: since, Until: until, Limit: 5}))
 		},
+		"ListDeviceAccessEvents": func(c context.Context) {
+			ignore(r.ListDeviceAccessEvents(c, DeviceAccessQuery{UserID: "00u1abcdefghijklmnop", Outcome: DeviceOutcomeAll, Since: since, Until: until, Limit: 5}))
+		},
 		"ListGroupMembershipEvents": func(c context.Context) {
 			ignore(r.ListGroupMembershipEvents(c, GroupMembershipQuery{UserID: "00u1abcdefghijklmnop", GroupID: "00g1", Since: since, Until: until}))
 		},
