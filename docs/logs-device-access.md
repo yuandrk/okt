@@ -1,5 +1,9 @@
 # `okt logs device-access`
 
+> **Experimental since v1.1.0.** Tested only with synthetic data, not on a live Okta org.
+> Confirm findings in the Okta System Log before acting on them.
+> Output may change in a minor release.
+
 Read-only answer to "why did FastPass, Platform SSO or Desktop MFA not work for
 this user?". One user, one bounded System Log query, a fixed allowlist of event
 types, newest first.
